@@ -1,5 +1,7 @@
 import re
 
+import pytest
+
 from conftest import PIN_PET, PIN_SUP, klien
 
 
@@ -165,3 +167,23 @@ def test_sesi_kedaluwarsa(seeded, settings):
         db.execute(update(Sesi).values(kedaluwarsa=utcnow() - timedelta(seconds=1)))
         db.commit()
     assert c.get("/api/me").status_code == 401
+
+
+def test_default_mode_live_di_luar_dev(monkeypatch, tmp_path):
+    from app.config import load_settings
+
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'x.db'}")
+    monkeypatch.setenv("APP_SECRET_KEY", "kunci-uji")
+    monkeypatch.delenv("MAGMA_MODE", raising=False)
+    monkeypatch.delenv("ALLOW_MOCK_DEMO", raising=False)
+    monkeypatch.setenv("APP_ENV", "production")
+    assert load_settings().magma_mode == "live"
+    monkeypatch.setenv("MAGMA_MODE", "mock")
+    with pytest.raises(RuntimeError):
+        load_settings()
+    monkeypatch.setenv("ALLOW_MOCK_DEMO", "true")
+    assert load_settings().magma_mode == "mock"
+    monkeypatch.setenv("APP_ENV", "dev")
+    monkeypatch.delenv("MAGMA_MODE", raising=False)
+    monkeypatch.delenv("ALLOW_MOCK_DEMO", raising=False)
+    assert load_settings().magma_mode == "mock"

@@ -54,7 +54,7 @@ def cmd_ingest(_args):
                 return int(row.value) if row else 0
         client = MockMagmaClient(s.mock_fixture, step)
     else:
-        client = LiveMagmaClient(s.magma_base_url, s.magma_username, s.magma_password, guard)
+        client = LiveMagmaClient(s.magma_base_url, s.magma_app_id, s.magma_secret_key, guard)
     try:
         h = jalankan_sekali(sf, client, guard, s.app_secret_key)
     except MagmaNotConfigured as exc:

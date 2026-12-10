@@ -20,8 +20,8 @@ class Settings:
     app_secret_key: str
     magma_mode: str  # "mock" atau "live"
     magma_base_url: str
-    magma_username: str
-    magma_password: str
+    magma_app_id: str
+    magma_secret_key: str
     magma_login_min_interval_seconds: int
     magma_poll_interval_seconds: int
     cache_max_age_seconds: int
@@ -80,9 +80,16 @@ def load_settings() -> Settings:
             raise RuntimeError("APP_SECRET_KEY wajib diisi di luar APP_ENV=dev")
         secret = "dev-only-bukan-rahasia"  # hanya untuk pengembangan lokal
 
-    mode = os.environ.get("MAGMA_MODE", "mock").strip() or "mock"
+    # Di luar dev (versi yang dikumpulkan atau dipasang di server) bawaannya live.
+    # Mode mock hanya untuk pengembangan lokal atau demo yang diberi label SIMULASI.
+    mode = os.environ.get("MAGMA_MODE", "").strip() or ("mock" if env == "dev" else "live")
     if mode not in {"mock", "live"}:
         raise RuntimeError("MAGMA_MODE harus mock atau live")
+    if mode == "mock" and env != "dev" and not _bool("ALLOW_MOCK_DEMO", False):
+        raise RuntimeError(
+            "MAGMA_MODE=mock di luar APP_ENV=dev ditolak. Data simulasi tidak boleh tampil sebagai data MAGMA. "
+            "Untuk demo berlabel SIMULASI, isi ALLOW_MOCK_DEMO=true secara sadar."
+        )
 
     db_url = os.environ.get("DATABASE_URL", "").strip()
     if not db_url:
@@ -96,8 +103,8 @@ def load_settings() -> Settings:
         app_secret_key=secret,
         magma_mode=mode,
         magma_base_url=os.environ.get("MAGMA_BASE_URL", "").strip(),
-        magma_username=os.environ.get("MAGMA_USERNAME", "").strip(),
-        magma_password=os.environ.get("MAGMA_PASSWORD", ""),
+        magma_app_id=os.environ.get("MAGMA_APP_ID", "").strip(),
+        magma_secret_key=os.environ.get("MAGMA_SECRET_KEY", ""),
         magma_login_min_interval_seconds=max(
             MIN_LOGIN_INTERVAL_SECONDS, _int("MAGMA_LOGIN_MIN_INTERVAL_SECONDS", MIN_LOGIN_INTERVAL_SECONDS)
         ),

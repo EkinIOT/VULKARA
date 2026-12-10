@@ -86,8 +86,8 @@ Lihat `.env.example`. Yang penting:
 
 - `APP_ENV`: `dev` (default) atau lainnya. Di luar `dev`, `APP_SECRET_KEY` wajib diisi dan cookie sesi memakai flag Secure.
 - `APP_SECRET_KEY`: kunci HMAC rekam jejak. Mengganti kunci membuat rantai lama tidak lolos verifikasi.
-- `MAGMA_MODE`: `mock` (default) atau `live`.
-- `MAGMA_BASE_URL`, `MAGMA_USERNAME`, `MAGMA_PASSWORD`: hanya di server, tidak pernah di repositori, klien, atau log.
+- `MAGMA_MODE`: `mock` atau `live`. Bawaannya `mock` hanya saat `APP_ENV=dev`. Di luar dev bawaannya `live`, dan `mock` ditolak kecuali `ALLOW_MOCK_DEMO=true` (demo berlabel SIMULASI).
+- `MAGMA_BASE_URL`, `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`: hanya di server, tidak pernah di repositori, klien, atau log.
 - `PUBLIC_BASE_URL`: alamat yang dikodekan di QR. Isi saat di-hosting.
 - `DATABASE_URL`: kosong berarti SQLite lokal. Postgres dimungkinkan, tetapi driver dan lisensinya perlu dicek dulu.
 
@@ -128,3 +128,9 @@ Diambil dari logo. Skala lengkap dan catatan kontras ada di `web/css/tokens.css`
 ## Lisensi
 
 Belum ditetapkan. Hak ekonomi karya lomba dialihkan ke PVMBG, jadi tanyakan ke panitia sebelum memilih lisensi atau membuka repositori ini.
+
+## Dokumen untuk pengumpulan
+
+- `docs/KOMPONEN.md`: daftar komponen (nama, versi, sumber, lisensi) dan hasil pemindaian kerentanan.
+- `docs/PENJELASAN-KODE.md`: penjelasan kode, keputusan desain, batasan, dan pernyataan penggunaan asisten AI.
+- `backend/requirements.lock.txt`: versi persis seluruh dependensi runtime.

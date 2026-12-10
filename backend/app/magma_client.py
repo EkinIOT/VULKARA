@@ -103,15 +103,15 @@ class LiveMagmaClient:
 
     sumber = "live"
 
-    def __init__(self, base_url: str, username: str, password: str, guard: PollGuard):
+    def __init__(self, base_url: str, app_id: str, secret_key: str, guard: PollGuard):
         self._base_url = base_url
-        self._username = username
-        self._password = password
+        self._app_id = app_id
+        self._secret_key = secret_key
         self._guard = guard
 
     def fetch(self) -> list[Snapshot]:
-        if not (self._base_url and self._username and self._password):
-            raise MagmaNotConfigured("MAGMA_BASE_URL, MAGMA_USERNAME, dan MAGMA_PASSWORD belum diisi")
+        if not (self._base_url and self._app_id and self._secret_key):
+            raise MagmaNotConfigured("MAGMA_BASE_URL, MAGMA_APP_ID, dan MAGMA_SECRET_KEY belum diisi")
         raise MagmaNotConfigured(
             "Klien MAGMA live belum diimplementasikan: menunggu dokumentasi API resmi [API-BELUM-TERVERIFIKASI]"
         )

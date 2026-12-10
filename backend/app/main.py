@@ -61,7 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.magma_mode == "mock":
         client = mock_client
     else:
-        client = LiveMagmaClient(settings.magma_base_url, settings.magma_username, settings.magma_password, guard)
+        client = LiveMagmaClient(settings.magma_base_url, settings.magma_app_id, settings.magma_secret_key, guard)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
