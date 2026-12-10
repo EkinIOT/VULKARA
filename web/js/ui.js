@@ -54,5 +54,7 @@
     return el('span', { class: 'chip' + (variant ? ' chip--' + variant : ''), text: text });
   }
 
-  w.VULKARA_UI = { el: el, fmtWib: fmtWib, ageText: ageText, levelBadge: levelBadge, chip: chip };
+  function tgl(iso) { return iso ? new Date(iso) : null; }
+
+  w.VULKARA_UI = { el: el, tgl: tgl, fmtWib: fmtWib, ageText: ageText, levelBadge: levelBadge, chip: chip };
 })(window);

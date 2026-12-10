@@ -30,13 +30,21 @@
       <div class="notice notice--warn"><p>Halaman ini memerlukan JavaScript untuk menampilkan data.</p></div>
     </noscript>
 
+    <p id="galat-muat" class="notice notice--warn hidden" role="alert"></p>
+
     <div id="daftar-gunung" class="grid grid--2" aria-live="polite"></div>
     <p id="kosong" class="muted hidden">Tidak ada gunung yang cocok dengan pencarian.</p>
+
+    <section class="section qr" aria-labelledby="judul-qr">
+      <h2 id="judul-qr">Bagikan halaman ini</h2>
+      <p class="muted">Pindai untuk membuka halaman ini, misalnya dari poster di basecamp atau papan desa. Halaman tetap hanya menampilkan data dari MAGMA beserta sumber dan waktunya.</p>
+      <img src="/api/publik/qr.svg" alt="Kode QR menuju halaman status gunung VULKARA" width="168" height="168">
+    </section>
   </main>
 
   <script src="js/ui.js" defer></script>
-  <script src="js/data-contoh.js" defer></script>
-  <script src="js/layout.js" defer></script>
+  <script src="js/api.js" defer></script>
+    <script src="js/layout.js" defer></script>
   <script src="js/page-publik.js" defer></script>
 </body>
 </html>

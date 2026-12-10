@@ -3,7 +3,7 @@
   'use strict';
 
   var ui = window.VULKARA_UI;
-  var D = window.VULKARA_DATA;
+  var api = window.VULKARA_API;
   var el = ui.el;
   var body = document.body;
   var area = body.dataset.area || 'publik';
@@ -24,15 +24,14 @@
   };
 
   var skip = el('a', { class: 'skip-link', href: '#konten', text: 'Lewati ke konten' });
-
-  var banner = el('div', { class: 'banner-contoh', role: 'note',
-    text: 'DATA CONTOH. Bukan data MAGMA. Halaman ini baru kerangka tampilan.' });
+  var bannerSlot = el('div');
 
   var nav = el('nav', { class: 'nav', 'aria-label': 'Navigasi utama' },
     NAV[area].map(function (item) {
       return el('a', { href: item.href, 'aria-current': item.id === page ? 'page' : false, text: item.text });
     })
   );
+  var akun = el('div', { class: 'akun' });
 
   var header = el('header', { class: 'site-header' },
     el('div', { class: 'container bar' },
@@ -40,24 +39,54 @@
         el('img', { src: base + 'assets/logo.svg', alt: '', width: 36, height: 36 }),
         el('span', { text: 'VULKARA' })
       ),
-      nav
+      nav,
+      akun
     )
   );
 
-  var latestPublished = D.gunung.reduce(function (a, g) { return g.publishedAt > a ? g.publishedAt : a; }, new Date(0));
-
+  var sumber = el('p', { class: 'source' }, el('strong', { text: 'Sumber: ' }), 'MAGMA Indonesia, PVMBG. ', 'Memuat waktu data...');
   var footer = el('footer', { class: 'site-footer' },
     el('div', { class: 'container' },
-      el('p', { class: 'source' },
-        el('strong', { text: 'Sumber: ' }), 'MAGMA Indonesia, PVMBG. ',
-        el('strong', { text: 'Dipublikasikan: ' }), ui.fmtWib(latestPublished) + '. ',
-        el('strong', { text: 'Diperbarui: ' }), ui.fmtWib(D.fetchedAt) + ' (data contoh).'
-      ),
+      sumber,
       el('p', { text: 'VULKARA bukan kanal peringatan resmi PVMBG. Tidak adanya perubahan status bukan berarti tidak ada bahaya.' }),
       el('p', null, el('small', { text: 'VULKARA, MAGMA API Hackathon 2026.' }))
     )
   );
 
-  body.prepend(skip, banner, header);
+  body.prepend(skip, bannerSlot, header);
   body.append(footer);
+
+  function waktu(iso) { return iso ? ui.fmtWib(new Date(iso)) : 'belum ada'; }
+
+  api.get('/api/publik/meta').then(function (m) {
+    sumber.replaceChildren(
+      el('strong', { text: 'Sumber: ' }), m.sumber + '. ',
+      el('strong', { text: 'Dipublikasikan: ' }), waktu(m.dipublikasikan_terakhir) + '. ',
+      el('strong', { text: 'Diperbarui: ' }), waktu(m.dicek_terakhir) + (m.mode === 'mock' ? ' (data simulasi).' : '.')
+    );
+    if (m.mode === 'mock') {
+      bannerSlot.replaceWith(el('div', { class: 'banner-contoh', role: 'note',
+        text: 'SIMULASI. Gunung dan rekomendasi di halaman ini fiktif, bukan data MAGMA.' }));
+    }
+    body.dataset.mode = m.mode;
+    document.dispatchEvent(new CustomEvent('vulkara:meta', { detail: m }));
+  }).catch(function () {
+    sumber.replaceChildren(el('strong', { text: 'Sumber: ' }), 'MAGMA Indonesia, PVMBG. Waktu data tidak dapat dimuat.');
+  });
+
+  if (area === 'petugas') {
+    api.get('/api/me').then(function (me) {
+      akun.replaceChildren(
+        el('span', { class: 'akun__nama', text: me.nama + ' (' + me.peran + ')' }),
+        el('button', {
+          type: 'button', class: 'btn btn--ghost btn--small', text: 'Keluar',
+          onclick: function () {
+            api.post('/api/auth/logout').then(function () { window.location.replace(base + 'masuk.html'); });
+          }
+        })
+      );
+      body.dataset.peran = me.peran;
+      document.dispatchEvent(new CustomEvent('vulkara:me', { detail: me }));
+    }).catch(function () { /* 401 sudah dialihkan oleh api.js */ });
+  }
 })();

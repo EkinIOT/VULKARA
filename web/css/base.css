@@ -59,3 +59,8 @@ a:hover { color: var(--link-hover); }
 .site-footer .source { font-size: .9375rem; }
 .site-footer small { color: var(--ink-300); }
 .site-footer a { color: var(--ember-100); }
+
+/* Akun petugas di header */
+.akun { display: flex; align-items: center; gap: .5rem; color: var(--ink-300); font-size: .9375rem; }
+.akun .btn { color: var(--paper-100); border-color: var(--ink-500); background: transparent; }
+.akun .btn:hover { background: var(--ink-800); }

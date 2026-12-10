@@ -1,0 +1,44 @@
+{
+  "_catatan": "SIMULASI. Gunung dan teks di bawah fiktif, bukan data MAGMA dan bukan rekomendasi PVMBG. Dipakai hanya untuk demo tanpa kredensial.",
+  "langkah": [
+    {
+      "gunung": [
+        {"kode": "GC-A", "nama": "Gunung Contoh A", "wilayah": "Kabupaten Contoh 1", "level": 2,
+         "rekomendasi": "1. Masyarakat di sekitar G. Contoh A dan pengunjung/wisatawan tidak melakukan aktivitas dalam radius 3 km dari kawah aktif.\n2. Di luar radius tersebut, masyarakat mewaspadai bahaya awan panas guguran dan lahar di sepanjang aliran sungai yang berhulu di puncak.\n3. Masyarakat mengikuti arahan pemerintah daerah dan BPBD setempat.",
+         "dipublikasikan_menit_lalu": 600},
+        {"kode": "GC-B", "nama": "Gunung Contoh B", "wilayah": "Kabupaten Contoh 2", "level": 2,
+         "rekomendasi": "Masyarakat dan pengunjung tidak mendekati kawah dalam radius 2 km.",
+         "dipublikasikan_menit_lalu": 1800},
+        {"kode": "GC-C", "nama": "Gunung Contoh C", "wilayah": "Kabupaten Contoh 3", "level": 1,
+         "rekomendasi": "Pengunjung mengikuti rambu dan arahan petugas pos pengamatan di kawasan kawah.",
+         "dipublikasikan_menit_lalu": 3000}
+      ]
+    },
+    {
+      "gunung": [
+        {"kode": "GC-A", "nama": "Gunung Contoh A", "wilayah": "Kabupaten Contoh 1", "level": 3,
+         "rekomendasi": "1. Masyarakat di sekitar G. Contoh A dan pengunjung/wisatawan tidak melakukan aktivitas dalam radius 5 km dari kawah aktif.\n2. Di luar radius tersebut, masyarakat mewaspadai bahaya awan panas guguran dan lahar di sepanjang aliran sungai yang berhulu di puncak, terutama di sektor selatan-tenggara.\n3. Masyarakat mengikuti arahan pemerintah daerah dan BPBD setempat.",
+         "dipublikasikan_menit_lalu": 10},
+        {"kode": "GC-B", "nama": "Gunung Contoh B", "wilayah": "Kabupaten Contoh 2", "level": 2,
+         "rekomendasi": "Masyarakat dan pengunjung tidak mendekati kawah dalam radius 2 km.",
+         "dipublikasikan_menit_lalu": 1800},
+        {"kode": "GC-C", "nama": "Gunung Contoh C", "wilayah": "Kabupaten Contoh 3", "level": 1,
+         "rekomendasi": "Pengunjung mengikuti rambu dan arahan petugas pos pengamatan di kawasan kawah.",
+         "dipublikasikan_menit_lalu": 3000}
+      ]
+    },
+    {
+      "gunung": [
+        {"kode": "GC-A", "nama": "Gunung Contoh A", "wilayah": "Kabupaten Contoh 1", "level": 3,
+         "rekomendasi": "1. Masyarakat di sekitar G. Contoh A dan pengunjung/wisatawan tidak melakukan aktivitas dalam radius 5 km dari kawah aktif.\n2. Di luar radius tersebut, masyarakat mewaspadai bahaya awan panas guguran dan lahar di sepanjang aliran sungai yang berhulu di puncak, terutama di sektor selatan-tenggara.\n3. Masyarakat mengikuti arahan pemerintah daerah dan BPBD setempat.",
+         "dipublikasikan_menit_lalu": 10},
+        {"kode": "GC-B", "nama": "Gunung Contoh B", "wilayah": "Kabupaten Contoh 2", "level": 3,
+         "rekomendasi": "Masyarakat dan pengunjung tidak mendekati kawah dalam radius 4 km. Pendakian ke puncak ditunda.",
+         "dipublikasikan_menit_lalu": 5},
+        {"kode": "GC-C", "nama": "Gunung Contoh C", "wilayah": "Kabupaten Contoh 3", "level": 1,
+         "rekomendasi": "Pengunjung mengikuti rambu dan arahan petugas pos pengamatan di kawasan kawah.",
+         "dipublikasikan_menit_lalu": 3000}
+      ]
+    }
+  ]
+}

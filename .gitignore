@@ -21,3 +21,9 @@ node_modules/
 # Hasil build
 dist/
 build/
+
+# Basis data lokal
+backend/data/
+*.db
+*.sqlite3
+.pytest_cache/

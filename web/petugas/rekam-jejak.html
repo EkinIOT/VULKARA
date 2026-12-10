@@ -16,14 +16,13 @@
     <section class="page-head">
       <h1>Rekam jejak</h1>
       <p class="lead">Siapa memutuskan apa, kapan, dan berdasarkan versi rekomendasi yang mana. Log tidak memuat data pribadi warga atau pendaki.</p>
-      <div class="notice notice--warn" role="note">
-        <p>Kerangka: halaman ini belum dilindungi login. Jangan diunggah ke server yang bisa diakses publik.</p>
-      </div>
     </section>
 
     <noscript>
       <div class="notice notice--warn"><p>Halaman ini memerlukan JavaScript.</p></div>
     </noscript>
+
+    <p id="status-rantai" class="notice" role="status">Memeriksa keutuhan rantai catatan...</p>
 
     <div class="table-wrap">
       <table>
@@ -34,7 +33,7 @@
             <th scope="col">Pelaku</th>
             <th scope="col">Objek</th>
             <th scope="col">Versi</th>
-            <th scope="col">Tindakan</th>
+            <th scope="col">Tindakan atau kejadian</th>
             <th scope="col">Catatan</th>
           </tr>
         </thead>
@@ -44,8 +43,8 @@
   </main>
 
   <script src="../js/ui.js" defer></script>
-  <script src="../js/data-contoh.js" defer></script>
-  <script src="../js/layout.js" defer></script>
+  <script src="../js/api.js" defer></script>
+    <script src="../js/layout.js" defer></script>
   <script src="../js/page-audit.js" defer></script>
 </body>
 </html>

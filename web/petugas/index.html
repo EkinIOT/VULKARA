@@ -16,9 +16,6 @@
     <section class="page-head">
       <h1>Antrean tinjau</h1>
       <p class="lead">Objek yang ditandai karena rekomendasi PVMBG berubah. Petugas memutuskan, sistem mencatat.</p>
-      <div class="notice notice--warn" role="note">
-        <p>Kerangka: halaman ini belum dilindungi login. Jangan diunggah ke server yang bisa diakses publik.</p>
-      </div>
     </section>
 
     <noscript>
@@ -32,7 +29,7 @@
       <div class="toolbar" role="group" aria-label="Filter status">
         <button type="button" class="btn btn--ghost btn--small" data-filter="semua" aria-pressed="true">Semua</button>
         <button type="button" class="btn btn--ghost btn--small" data-filter="perlu_ditinjau" aria-pressed="false">Perlu ditinjau</button>
-        <button type="button" class="btn btn--ghost btn--small" data-filter="diputuskan" aria-pressed="false">Sudah diputuskan</button>
+        <button type="button" class="btn btn--ghost btn--small" data-filter="sudah_diputuskan" aria-pressed="false">Sudah diputuskan</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -52,13 +49,45 @@
       </div>
     </section>
 
+    <section id="admin" class="section hidden" aria-labelledby="judul-admin">
+      <h2 id="judul-admin">Pengelolaan (supervisor)</h2>
+      <form id="form-objek" class="card form-narrow" novalidate>
+        <h3>Daftarkan objek</h3>
+        <p class="hint">Jalur, desa, atau titik kumpul yang perlu ditinjau saat rekomendasi gunungnya berubah.</p>
+        <div class="field">
+          <label for="objek-nama">Nama objek</label>
+          <input id="objek-nama" name="nama" type="text" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="objek-jenis">Jenis</label>
+          <select id="objek-jenis" name="jenis">
+            <option value="jalur">Jalur pendakian</option>
+            <option value="desa">Desa</option>
+            <option value="titik_kumpul">Titik kumpul</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="objek-gunung">Gunung</label>
+          <select id="objek-gunung" name="gunung"></select>
+        </div>
+        <p id="err-objek" class="error" role="alert"></p>
+        <button type="submit" class="btn btn--primary">Daftarkan</button>
+      </form>
+      <div id="blok-simulasi" class="card form-narrow section hidden">
+        <h3>Simulasi perubahan rekomendasi</h3>
+        <p class="hint">Hanya mode simulasi. Menerapkan langkah data fiktif berikutnya seolah-olah PVMBG memperbarui rekomendasi, supaya alur antrean bisa didemokan tanpa kredensial MAGMA.</p>
+        <button type="button" id="btn-maju" class="btn btn--ghost">Terapkan perubahan berikutnya</button>
+        <p id="info-maju" class="muted" role="status"></p>
+      </div>
+    </section>
+
     <p id="status-simpan" class="notice hidden section" role="status"></p>
     <section id="panel" class="panel hidden" aria-labelledby="judul-panel"></section>
   </main>
 
   <script src="../js/ui.js" defer></script>
-  <script src="../js/data-contoh.js" defer></script>
-  <script src="../js/layout.js" defer></script>
+  <script src="../js/api.js" defer></script>
+    <script src="../js/layout.js" defer></script>
   <script src="../js/page-petugas.js" defer></script>
 </body>
 </html>
