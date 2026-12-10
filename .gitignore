@@ -1,0 +1,23 @@
+# Rahasia: jangan pernah di-commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Editor dan sistem
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Hasil build
+dist/
+build/

@@ -1,0 +1,61 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 var(--font-sans);
+}
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 .5em; letter-spacing: -.01em; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 1em; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { color: var(--link-hover); }
+
+:focus-visible { outline: 3px solid var(--ember-500); outline-offset: 2px; border-radius: 2px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--ink-900); color: var(--paper-100); padding: .6rem 1rem;
+}
+.skip-link:focus { left: 0; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.container { width: min(1080px, 100% - 2rem); margin-inline: auto; }
+
+/* Banner data contoh */
+.banner-contoh {
+  background: var(--ember-100); color: var(--ember-800);
+  border-bottom: 2px solid var(--ember-700);
+  font-size: .875rem; font-weight: 600; text-align: center; padding: .4rem 1rem;
+}
+
+/* Header */
+.site-header { background: var(--header-bg); color: var(--header-text); }
+.site-header .bar { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .75rem 0; }
+.brand {
+  display: inline-flex; align-items: center; gap: .6rem;
+  color: inherit; text-decoration: none; font-weight: 700; letter-spacing: .1em;
+}
+.brand:hover { color: inherit; }
+.brand img { width: 36px; height: 36px; border-radius: 8px; display: block; }
+.nav { display: flex; gap: .25rem; flex-wrap: wrap; margin-left: auto; }
+.nav a { color: var(--ink-300); text-decoration: none; padding: .45rem .75rem; border-radius: var(--radius-sm); }
+.nav a:hover { color: var(--paper-100); background: var(--ink-800); }
+.nav a[aria-current="page"] { color: var(--paper-100); background: var(--ink-800); box-shadow: inset 0 -3px 0 var(--ember-500); }
+
+/* Footer dengan pernyataan sumber (wajib di setiap halaman) */
+.site-footer { background: var(--ink-900); color: var(--paper-100); margin-top: 3rem; padding: 1.5rem 0 2rem; }
+.site-footer p { margin: 0 0 .5rem; max-width: 80ch; }
+.site-footer .source { font-size: .9375rem; }
+.site-footer small { color: var(--ink-300); }
+.site-footer a { color: var(--ember-100); }

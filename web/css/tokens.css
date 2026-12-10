@@ -1,0 +1,48 @@
+/*
+  Token desain VULKARA.
+  Warna diambil dari logo (web/assets/logo.svg):
+    ink   #22292B  latar logo
+    paper #F4F1EB  huruf V pada logo
+    ember #D46B42  berlian pada logo
+  Rasio kontras dicek dengan rumus WCAG 2.x:
+    ink-900 di atas paper-100   13,1
+    ink-600 di atas paper-100    6,3
+    paper-50 di atas ember-700   5,5
+    ember-700 di atas paper-100  5,0
+    ember-800 di atas ember-100  5,7
+    ink-300 di atas ink-900      7,1
+  ember-500 hanya untuk bentuk dan teks besar (3,1 di atas paper-100).
+*/
+:root {
+  --ink-900: #22292B;
+  --ink-800: #2D3638;
+  --ink-600: #4F5A5D;
+  --ink-500: #6B7578;
+  --ink-300: #AEB5B6;
+
+  --paper-50: #FBFAF7;
+  --paper-100: #F4F1EB;
+  --paper-200: #E9E4DA;
+  --paper-300: #C9C1B1;
+
+  --ember-100: #F6DDD1;
+  --ember-500: #D46B42;
+  --ember-700: #A94A25;
+  --ember-800: #8F3C1B;
+
+  --bg: var(--paper-100);
+  --surface: var(--paper-50);
+  --text: var(--ink-900);
+  --text-muted: var(--ink-600);
+  --border: var(--paper-300);
+  --link: var(--ember-700);
+  --link-hover: var(--ember-800);
+  --header-bg: var(--ink-900);
+  --header-text: var(--paper-100);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}

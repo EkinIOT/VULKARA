@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>Masuk petugas | VULKARA</title>
+  <meta name="theme-color" content="#22292B">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-area="publik" data-page="masuk" data-base="">
+  <main id="konten" class="container" tabindex="-1">
+    <section class="page-head">
+      <h1>Masuk petugas</h1>
+      <p class="lead">Untuk petugas BPBD, perangkat desa, dan pengelola pendakian yang sudah terdaftar. Halaman publik tidak memerlukan akun.</p>
+    </section>
+
+    <form id="form-masuk" class="card form-narrow" novalidate>
+      <div class="field">
+        <label for="nomor-hp">Nomor HP</label>
+        <input id="nomor-hp" name="nomor-hp" type="tel" inputmode="tel" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="pin">PIN</label>
+        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+        <p class="hint">Masuk dengan nomor HP dan PIN, tanpa kode OTP lewat SMS.</p>
+      </div>
+      <button type="submit" class="btn btn--primary">Masuk</button>
+      <p id="info-masuk" class="notice notice--warn hidden" role="status"></p>
+    </form>
+
+    <p class="section"><a href="petugas/index.html">Lihat contoh tampilan petugas</a></p>
+  </main>
+
+  <script src="js/ui.js" defer></script>
+  <script src="js/data-contoh.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/page-masuk.js" defer></script>
+</body>
+</html>

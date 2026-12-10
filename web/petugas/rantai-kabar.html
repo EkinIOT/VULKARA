@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>Rantai kabar | VULKARA</title>
+  <meta name="theme-color" content="#22292B">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body data-area="petugas" data-page="rantai" data-base="../">
+  <main id="konten" class="container" tabindex="-1">
+    <section class="page-head">
+      <h1>Rantai kabar</h1>
+      <p class="lead">Status konfirmasi tiap simpul dari BPBD sampai dusun. Yang tercatat adalah pernyataan kepala dusun, bukan bukti bahwa setiap warga sudah menerima kabar. Sistem tidak mengirim pesan ke warga.</p>
+      <div class="notice notice--warn" role="note">
+        <p>Kerangka: halaman ini belum dilindungi login. Jangan diunggah ke server yang bisa diakses publik.</p>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="notice notice--warn"><p>Halaman ini memerlukan JavaScript.</p></div>
+    </noscript>
+
+    <div id="ringkasan-rantai" class="grid grid--4"></div>
+
+    <section class="section card" aria-labelledby="judul-pohon">
+      <h2 id="judul-pohon">Simpul rantai kabar</h2>
+      <div id="pohon"></div>
+    </section>
+  </main>
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/data-contoh.js" defer></script>
+  <script src="../js/layout.js" defer></script>
+  <script src="../js/page-rantai.js" defer></script>
+</body>
+</html>

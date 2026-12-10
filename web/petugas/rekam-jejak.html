@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>Rekam jejak | VULKARA</title>
+  <meta name="theme-color" content="#22292B">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body data-area="petugas" data-page="jejak" data-base="../">
+  <main id="konten" class="container" tabindex="-1">
+    <section class="page-head">
+      <h1>Rekam jejak</h1>
+      <p class="lead">Siapa memutuskan apa, kapan, dan berdasarkan versi rekomendasi yang mana. Log tidak memuat data pribadi warga atau pendaki.</p>
+      <div class="notice notice--warn" role="note">
+        <p>Kerangka: halaman ini belum dilindungi login. Jangan diunggah ke server yang bisa diakses publik.</p>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="notice notice--warn"><p>Halaman ini memerlukan JavaScript.</p></div>
+    </noscript>
+
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">Catatan keputusan petugas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Waktu</th>
+            <th scope="col">Pelaku</th>
+            <th scope="col">Objek</th>
+            <th scope="col">Versi</th>
+            <th scope="col">Tindakan</th>
+            <th scope="col">Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="isi-audit"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/data-contoh.js" defer></script>
+  <script src="../js/layout.js" defer></script>
+  <script src="../js/page-audit.js" defer></script>
+</body>
+</html>

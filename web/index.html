@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>Status gunung api | VULKARA</title>
+  <meta name="description" content="Status dan rekomendasi PVMBG ditampilkan apa adanya, lengkap dengan sumber, waktu, dan usia data.">
+  <meta name="theme-color" content="#22292B">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-area="publik" data-page="beranda" data-base="">
+  <main id="konten" class="container" tabindex="-1">
+    <section class="page-head">
+      <h1>Status gunung api</h1>
+      <p class="lead">Status dan rekomendasi PVMBG dibaca apa adanya, dengan sumber, waktu publikasi, dan usia data. Halaman ini bukan kanal peringatan resmi.</p>
+    </section>
+
+    <div class="toolbar">
+      <div class="field">
+        <label for="cari">Cari gunung atau wilayah</label>
+        <input id="cari" type="search" autocomplete="off" placeholder="Contoh: Gunung Contoh A">
+      </div>
+    </div>
+
+    <noscript>
+      <div class="notice notice--warn"><p>Halaman ini memerlukan JavaScript untuk menampilkan data.</p></div>
+    </noscript>
+
+    <div id="daftar-gunung" class="grid grid--2" aria-live="polite"></div>
+    <p id="kosong" class="muted hidden">Tidak ada gunung yang cocok dengan pencarian.</p>
+  </main>
+
+  <script src="js/ui.js" defer></script>
+  <script src="js/data-contoh.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/page-publik.js" defer></script>
+</body>
+</html>

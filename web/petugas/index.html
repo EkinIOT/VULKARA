@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>Antrean tinjau | VULKARA</title>
+  <meta name="theme-color" content="#22292B">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body data-area="petugas" data-page="antrean" data-base="../">
+  <main id="konten" class="container" tabindex="-1">
+    <section class="page-head">
+      <h1>Antrean tinjau</h1>
+      <p class="lead">Objek yang ditandai karena rekomendasi PVMBG berubah. Petugas memutuskan, sistem mencatat.</p>
+      <div class="notice notice--warn" role="note">
+        <p>Kerangka: halaman ini belum dilindungi login. Jangan diunggah ke server yang bisa diakses publik.</p>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="notice notice--warn"><p>Halaman ini memerlukan JavaScript.</p></div>
+    </noscript>
+
+    <div id="ringkasan" class="grid grid--4"></div>
+
+    <section class="section" aria-labelledby="judul-tabel">
+      <h2 id="judul-tabel">Objek terdampak</h2>
+      <div class="toolbar" role="group" aria-label="Filter status">
+        <button type="button" class="btn btn--ghost btn--small" data-filter="semua" aria-pressed="true">Semua</button>
+        <button type="button" class="btn btn--ghost btn--small" data-filter="perlu_ditinjau" aria-pressed="false">Perlu ditinjau</button>
+        <button type="button" class="btn btn--ghost btn--small" data-filter="diputuskan" aria-pressed="false">Sudah diputuskan</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Daftar objek yang perlu ditinjau</caption>
+          <thead>
+            <tr>
+              <th scope="col">Objek</th>
+              <th scope="col">Jenis</th>
+              <th scope="col">Gunung</th>
+              <th scope="col">Versi</th>
+              <th scope="col">Status</th>
+              <th scope="col">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="isi-antrean"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p id="status-simpan" class="notice hidden section" role="status"></p>
+    <section id="panel" class="panel hidden" aria-labelledby="judul-panel"></section>
+  </main>
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/data-contoh.js" defer></script>
+  <script src="../js/layout.js" defer></script>
+  <script src="../js/page-petugas.js" defer></script>
+</body>
+</html>
