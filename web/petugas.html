@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Antrean tinjauan — VULKARA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/vulkara.css">
+<script src="js/common.js" defer></script>
+<script src="js/petugas.js" defer></script>
+</head>
+<body class="hal-petugas staf">
+<a class="lewati" href="#isi">Lewati ke isi</a>
+<header class="kepala">
+  <div class="wadah kepala-dalam">
+    <a class="merek" href="index.html"><span class="merek-nama">VULKARA</span><span class="merek-tagline">Dari rekomendasi PVMBG ke tindakan yang tercatat</span></a>
+    <p class="info-pengguna" id="info-pengguna" aria-live="polite"></p>
+  </div>
+  <nav class="nav-staf" aria-label="Navigasi petugas">
+    <ul class="wadah">
+      <li><a href="petugas.html" aria-current="page">Antrean</a></li>
+      <li><a href="objek.html">Objek</a></li>
+      <li><a href="audit.html">Rekam jejak</a></li>
+      <li><a href="index.html">Halaman publik</a></li>
+      <li><button type="button" class="tautan-tombol" data-keluar>Keluar</button></li>
+    </ul>
+  </nav>
+</header>
+<main id="isi" class="wadah">
+  <div class="judul-baris">
+    <h1>Antrean tinjauan</h1>
+    <p class="segar" id="segar" aria-live="polite"></p>
+  </div>
+  <div id="aksi-simulasi"></div>
+  <section aria-labelledby="judul-antrean" class="bagian">
+    <h2 id="judul-antrean">Perlu ditinjau</h2>
+    <div id="antrean"></div>
+  </section>
+  <section aria-labelledby="judul-gunung" class="bagian">
+    <h2 id="judul-gunung">Ringkasan gunung</h2>
+    <div id="ringkasan-gunung"></div>
+  </section>
+  <section aria-labelledby="judul-penarik" class="bagian">
+    <h2 id="judul-penarik">Status penarik data</h2>
+    <div id="penarik"></div>
+  </section>
+  <div id="atribusi"></div>
+</main>
+</body>
+</html>

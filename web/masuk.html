@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Masuk petugas — VULKARA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/vulkara.css">
+<script src="js/common.js" defer></script>
+<script src="js/masuk.js" defer></script>
+</head>
+<body class="hal-masuk">
+<a class="lewati" href="#isi">Lewati ke isi</a>
+<header class="kepala tidak-cetak">
+  <div class="wadah kepala-dalam">
+    <a class="merek" href="index.html"><span class="merek-nama">VULKARA</span><span class="merek-tagline">Dari rekomendasi PVMBG ke tindakan yang tercatat</span></a>
+    <nav class="nav-publik" aria-label="Navigasi"><a href="masuk.html">Masuk petugas</a></nav>
+  </div>
+</header>
+<main id="isi" class="wadah wadah-sempit">
+  <h1>Masuk petugas</h1>
+  <p class="pengantar">Untuk petugas BPBD, kepala desa, dan pengelola jalur pendakian yang terdaftar.</p>
+  <form id="form-masuk" class="kartu formulir" novalidate>
+    <div class="bidang">
+      <label for="no_hp">Nomor HP</label>
+      <input id="no_hp" name="no_hp" type="tel" inputmode="tel" autocomplete="username" required maxlength="20" placeholder="08xxxxxxxxxx">
+    </div>
+    <div class="bidang">
+      <label for="pin">PIN</label>
+      <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="12" pattern="[0-9]*">
+    </div>
+    <p id="pesan-masuk" class="pesan" role="alert" aria-live="assertive" hidden></p>
+    <button type="submit" class="tombol tombol-utama">Masuk</button>
+  </form>
+  <p class="catatan-kecil">Halaman publik tidak memerlukan login: <a href="index.html">lihat status gunung api</a>.</p>
+</main>
+<footer class="kaki tidak-cetak">
+  <div class="wadah">
+    <div id="atribusi-kaki"></div>
+    <p class="kaki-catatan">VULKARA adalah alat bantu pencatatan keputusan untuk BPBD, kepala desa, dan pengelola jalur pendakian. Untuk informasi resmi, rujuk MAGMA Indonesia dan PVMBG.</p>
+  </div>
+</footer>
+</body>
+</html>

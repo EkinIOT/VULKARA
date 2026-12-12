@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Daftar objek — VULKARA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/vulkara.css">
+<script src="js/common.js" defer></script>
+<script src="js/objek.js" defer></script>
+</head>
+<body class="hal-objek staf">
+<a class="lewati" href="#isi">Lewati ke isi</a>
+<header class="kepala">
+  <div class="wadah kepala-dalam">
+    <a class="merek" href="index.html"><span class="merek-nama">VULKARA</span><span class="merek-tagline">Dari rekomendasi PVMBG ke tindakan yang tercatat</span></a>
+    <p class="info-pengguna" id="info-pengguna" aria-live="polite"></p>
+  </div>
+  <nav class="nav-staf" aria-label="Navigasi petugas">
+    <ul class="wadah">
+      <li><a href="petugas.html">Antrean</a></li>
+      <li><a href="objek.html" aria-current="page">Objek</a></li>
+      <li><a href="audit.html">Rekam jejak</a></li>
+      <li><a href="index.html">Halaman publik</a></li>
+      <li><button type="button" class="tautan-tombol" data-keluar>Keluar</button></li>
+    </ul>
+  </nav>
+</header>
+<main id="isi" class="wadah">
+  <h1>Daftar objek</h1>
+  <p class="pengantar">Jalur pendakian, desa, dan titik kumpul yang terdaftar. Setiap perubahan rekomendasi PVMBG membuat objek pada gunung tersebut perlu ditinjau.</p>
+  <div class="filter">
+    <label for="filter-gunung">Tampilkan gunung</label>
+    <select id="filter-gunung"><option value="">Semua gunung</option></select>
+  </div>
+  <div id="daftar-objek" aria-live="polite"></div>
+  <section id="bagian-daftar-baru" class="bagian" aria-labelledby="judul-baru" hidden>
+    <h2 id="judul-baru">Daftarkan objek baru</h2>
+    <form id="form-objek" class="kartu formulir" novalidate>
+      <div class="bidang">
+        <label for="gunung_kode">Gunung</label>
+        <select id="gunung_kode" name="gunung_kode" required></select>
+      </div>
+      <div class="bidang">
+        <label for="jenis">Jenis objek</label>
+        <select id="jenis" name="jenis" required>
+          <option value="jalur">Jalur pendakian</option>
+          <option value="desa">Desa</option>
+          <option value="titik_kumpul">Titik kumpul</option>
+        </select>
+      </div>
+      <div class="bidang">
+        <label for="nama">Nama objek</label>
+        <input id="nama" name="nama" type="text" required maxlength="200" autocomplete="off">
+      </div>
+      <div class="bidang">
+        <label for="keterangan">Keterangan <span class="opsional">(opsional)</span></label>
+        <textarea id="keterangan" name="keterangan" rows="3" maxlength="2000"></textarea>
+      </div>
+      <p id="pesan-objek" class="pesan" role="status" aria-live="polite" hidden></p>
+      <button type="submit" class="tombol tombol-utama">Daftarkan objek</button>
+    </form>
+  </section>
+  <div id="atribusi"></div>
+</main>
+</body>
+</html>

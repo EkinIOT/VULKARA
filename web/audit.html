@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Rekam jejak — VULKARA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/vulkara.css">
+<script src="js/common.js" defer></script>
+<script src="js/audit.js" defer></script>
+</head>
+<body class="hal-audit staf">
+<a class="lewati" href="#isi">Lewati ke isi</a>
+<header class="kepala">
+  <div class="wadah kepala-dalam">
+    <a class="merek" href="index.html"><span class="merek-nama">VULKARA</span><span class="merek-tagline">Dari rekomendasi PVMBG ke tindakan yang tercatat</span></a>
+    <p class="info-pengguna" id="info-pengguna" aria-live="polite"></p>
+  </div>
+  <nav class="nav-staf" aria-label="Navigasi petugas">
+    <ul class="wadah">
+      <li><a href="petugas.html">Antrean</a></li>
+      <li><a href="objek.html">Objek</a></li>
+      <li><a href="audit.html" aria-current="page">Rekam jejak</a></li>
+      <li><a href="index.html">Halaman publik</a></li>
+      <li><button type="button" class="tautan-tombol" data-keluar>Keluar</button></li>
+    </ul>
+  </nav>
+</header>
+<main id="isi" class="wadah">
+  <h1>Rekam jejak</h1>
+  <p class="pengantar">Setiap baris ditautkan ke baris sebelumnya dengan HMAC. Perubahan pada satu baris akan memutus rantai dan terdeteksi di sini.</p>
+  <div id="konten" aria-live="polite"></div>
+</main>
+</body>
+</html>
