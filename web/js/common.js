@@ -33,6 +33,7 @@ function tambahAnak(node, children) {
   if (!Array.isArray(children)) children = [children];
   children.forEach(function (c) {
     if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { tambahAnak(node, c); return; }
     node.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
   });
   return node;

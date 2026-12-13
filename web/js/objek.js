@@ -28,12 +28,41 @@
         (o.gunung && (o.gunung.nama || o.gunung.kode)) || ''
       ]),
       o.keterangan ? el('p', { class: 'keterangan', text: o.keterangan }) : null,
+      (o.sungai || (o.lat !== null && o.lat !== undefined)) ? el('p', { class: 'kecil' }, [
+        o.sungai ? 'Sungai: ' + o.sungai : '', o.sungai && o.lat !== null && o.lat !== undefined ? ' · ' : '',
+        (o.lat !== null && o.lat !== undefined) ? 'Koordinat: ' + o.lat + ', ' + o.lon : ''
+      ]) : null,
+      isSupervisor(pengguna) ? formLokasi(o) : null,
       el('p', { class: 'kecil' }, k ? [
         'Keputusan terakhir: ', el('strong', { text: k.tindakan_label || k.tindakan }),
         ' (versi #' + k.versi_nomor + ', oleh ' + (k.oleh || '—') + ', ', elWaktu(k.diputuskan_at, true), ')',
         k.tampil_publik ? el('span', { class: 'tag', text: 'tampil publik' }) : null
       ] : 'Belum pernah diputuskan.')
     ]);
+  }
+
+  /* Supervisor: ubah sungai dan koordinat objek untuk Jendela lahar. */
+  function formLokasi(o) {
+    var id = 'lok-' + o.id;
+    var sungai = el('input', { id: id + '-sungai', type: 'text', maxlength: '200', value: o.sungai || '' });
+    var lat = el('input', { id: id + '-lat', type: 'number', step: '0.000001', min: '-11.5', max: '6.5', value: o.lat !== null && o.lat !== undefined ? o.lat : '' });
+    var lon = el('input', { id: id + '-lon', type: 'number', step: '0.000001', min: '94.5', max: '141.5', value: o.lon !== null && o.lon !== undefined ? o.lon : '' });
+    var m = el('p', { class: 'pesan', role: 'status', hidden: true });
+    var f = el('form', { class: 'formulir', novalidate: true }, [
+      el('div', { class: 'bidang' }, [el('label', { for: id + '-sungai', text: 'Nama sungai' }), sungai]),
+      el('div', { class: 'bidang' }, [el('label', { for: id + '-lat', text: 'Lintang' }), lat]),
+      el('div', { class: 'bidang' }, [el('label', { for: id + '-lon', text: 'Bujur' }), lon]),
+      m,
+      el('button', { type: 'submit', class: 'tombol tombol-sekunder', text: 'Simpan lokasi' })
+    ]);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var body = { sungai: sungai.value.trim(), lat: lat.value === '' ? null : parseFloat(lat.value), lon: lon.value === '' ? null : parseFloat(lon.value) };
+      api('/api/petugas/objek/' + encodeURIComponent(o.id) + '/lokasi', { method: 'POST', body: body }).then(function () {
+        pesan(m, 'Tersimpan. Kawasan Rawan Bencana di titik ini dibaca dari MAGMA pada penarikan berikutnya.', 'ok');
+      }, function (err) { pesan(m, err.detail, 'galat'); });
+    });
+    return el('details', { class: 'ubah-lokasi' }, [el('summary', { text: 'Ubah sungai dan koordinat (Jendela lahar)' }), f]);
   }
 
   function muatObjek() {
@@ -83,12 +112,17 @@
 
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    var latV = $('#lat').value, lonV = $('#lon').value;
     var body = {
       gunung_kode: selGunung.value,
       jenis: $('#jenis').value,
       nama: $('#nama').value.trim(),
-      keterangan: $('#keterangan').value.trim()
+      keterangan: $('#keterangan').value.trim(),
+      sungai: $('#sungai').value.trim(),
+      lat: latV === '' ? null : parseFloat(latV),
+      lon: lonV === '' ? null : parseFloat(lonV)
     };
+    if ((body.lat === null) !== (body.lon === null)) { pesan(msg, 'Isi lintang dan bujur berdua, atau kosongkan keduanya.', 'galat'); return; }
     if (!body.gunung_kode) { pesan(msg, 'Pilih gunung.', 'galat'); selGunung.focus(); return; }
     if (!body.nama) { pesan(msg, 'Nama objek wajib diisi.', 'galat'); $('#nama').focus(); return; }
     var tombol = form.querySelector('button[type="submit"]');
@@ -100,6 +134,9 @@
       pesan(msg, 'Objek "' + nama + '" terdaftar dan masuk antrean tinjauan.', 'ok');
       $('#nama').value = '';
       $('#keterangan').value = '';
+      $('#sungai').value = '';
+      $('#lat').value = '';
+      $('#lon').value = '';
       muatObjek();
     }, function (err) {
       tombol.disabled = false;

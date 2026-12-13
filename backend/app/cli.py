@@ -19,7 +19,7 @@ from . import audit
 from .config import load_settings
 from .db import create_all, init_engine, new_session
 from .magma.ingest import tarik_sekali
-from .models import PERAN, Gunung, Objek, Pengguna
+from .models import PERAN, Gunung, Objek, Pengguna, PengaturanLahar
 from .security import hash_pin
 
 
@@ -91,8 +91,17 @@ def main(argv: list[str] | None = None) -> None:
         # Tanpa tarik_sekali agar galat tampil langsung di terminal, bukan hanya dicatat.
         client = buat_client(s)
         data = client.ambil_status()
+        laporan_baru: list[int] = []
         with new_session() as db:
-            print(f"OK: {len(data)} gunung diterima, versi baru: {simpan(db, data, client.sumber)}")
+            print(f"OK: {len(data)} gunung diterima, versi baru: {simpan(db, data, client.sumber, laporan_baru)}")
+        from . import lahar
+
+        with new_session() as db:
+            hasil = lahar.putaran(db, s, client, laporan_baru)
+            galat = __import__("app.state", fromlist=["get"]).get(db, lahar.KUNCI_GALAT)
+        print(f"JendelaLahar: laporan VAR baru {len(laporan_baru)}, {hasil}")
+        if galat:
+            print("JendelaLahar galat:", galat)
     elif args.cmd == "seed-demo":
         seed_demo(s)
     elif args.cmd == "status-login":
@@ -113,14 +122,29 @@ DEMO_PENGGUNA = [
 ]
 
 DEMO_OBJEK = [
-    ("SIM-A", "jalur", "Jalur Pendakian Utara", "Pos 1 di Desa Sukamaju"),
-    ("SIM-A", "jalur", "Jalur Pendakian Selatan", "Pos 1 di Desa Wates"),
-    ("SIM-A", "desa", "Desa Sukamaju", "Sekitar 4 km dari kawah, sisi utara"),
-    ("SIM-A", "desa", "Desa Wates", "Hilir Kali Watu, sekitar 6 km tenggara"),
-    ("SIM-A", "desa", "Desa Jernih Kidul", "Hilir Kali Jernih"),
-    ("SIM-A", "titik_kumpul", "Lapangan Balai Desa Sukamaju", ""),
-    ("SIM-B", "jalur", "Jalur Wisata Kawah B", ""),
+    # (gunung, jenis, nama, keterangan, sungai, lat, lon) — semua fiktif (SIMULASI).
+    ("SIM-A", "jalur", "Jalur Pendakian Utara", "Pos 1 di Desa Sukamaju", "", None, None),
+    ("SIM-A", "jalur", "Jalur Pendakian Selatan", "Pos 1 di Desa Wates", "", None, None),
+    ("SIM-A", "desa", "Desa Sukamaju", "Sekitar 4 km dari kawah, sisi utara", "", -7.2150, 110.2500),
+    ("SIM-A", "desa", "Desa Wates", "Hilir Kali Watu, sekitar 6 km tenggara", "Kali Watu", -7.2900, 110.2900),
+    ("SIM-A", "desa", "Desa Jernih Kidul", "Hilir Kali Jernih", "Kali Jernih", -7.3200, 110.3300),
+    ("SIM-A", "titik_kumpul", "Lapangan Balai Desa Sukamaju", "", "", None, None),
+    ("SIM-B", "jalur", "Jalur Wisata Kawah B", "", "", None, None),
+    ("SIM-A", "jembatan", "Jembatan Kali Watu (jalan desa)", "Satu-satunya akses Desa Wates ke titik kumpul",
+     "Kali Watu", -7.2800, 110.2850),
+    ("SIM-A", "lokasi_kerja", "Lokasi tambang pasir Kali Jernih", "Kontak mandor dicatat BPBD di luar sistem",
+     "Kali Jernih", -7.3050, 110.3150),
 ]
+
+# Pengaturan JendelaLahar contoh. Ambang ini DATA CONTOH: BPBD wajib menetapkan ambangnya sendiri.
+DEMO_PENGATURAN_LAHAR = {
+    "SIM-A": dict(
+        adm4_hulu="",
+        ambang_mm_3jam=20.0,
+        sumber_ambang="DATA CONTOH untuk demo, bukan ambang resmi. BPBD menetapkan ambang dari kajian atau SOP setempat.",
+        durasi_jam=24,
+    )
+}
 
 
 def seed_demo(s) -> None:
@@ -128,7 +152,7 @@ def seed_demo(s) -> None:
         sys.exit("seed-demo hanya untuk mode SIMULASI")
     from .main import buat_client
 
-    tarik_sekali(buat_client(s))
+    tarik_sekali(buat_client(s), s)
     with new_session() as db:
         ada = {p.no_hp for p in db.scalars(select(Pengguna))}
     for nama, hp, peran, pin in DEMO_PENGGUNA:
@@ -136,12 +160,19 @@ def seed_demo(s) -> None:
             buat_pengguna(nama, hp, peran, "", pin=pin)
     with new_session() as db:
         if db.scalar(select(Objek).limit(1)) is None:
-            for kode, jenis, nama, ket in DEMO_OBJEK:
+            for kode, jenis, nama, ket, sungai, lat, lon in DEMO_OBJEK:
                 g = db.scalar(select(Gunung).where(Gunung.kode == kode))
-                o = Objek(gunung_id=g.id, jenis=jenis, nama=nama, keterangan=ket)
+                o = Objek(gunung_id=g.id, jenis=jenis, nama=nama, keterangan=ket, sungai=sungai, lat=lat, lon=lon)
                 db.add(o)
                 db.flush()
                 audit.catat(db, "objek_didaftarkan", "objek", o.id, {"gunung": kode, "jenis": jenis, "nama": nama})
+            for kode, nilai in DEMO_PENGATURAN_LAHAR.items():
+                g = db.scalar(select(Gunung).where(Gunung.kode == kode))
+                if db.scalar(select(PengaturanLahar).where(PengaturanLahar.gunung_id == g.id)) is None:
+                    db.add(PengaturanLahar(gunung_id=g.id, **nilai))
+            db.commit()
+    # Satu putaran lagi agar cek lokasi (tiruan) dan prakiraan DATA CONTOH untuk objek demo langsung tersedia.
+    tarik_sekali(buat_client(s), s)
     print("Data demo SIMULASI siap. Akun demo:")
     for nama, hp, peran, pin in DEMO_PENGGUNA:
         print(f"  {peran:10s} no HP {hp}  PIN {pin}")

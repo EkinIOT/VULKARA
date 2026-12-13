@@ -64,6 +64,7 @@ MAGMA API ──(backend saja, token dipakai ulang, jeda ≥ 3 dtk)──▶ Pen
 | 4 | **Rekam jejak** | Log append-only: tiap baris bertanda HMAC-SHA256 yang mengikat baris sebelumnya, sehingga pengubahan atau penghapusan satu baris terdeteksi. Basis data juga menolak UPDATE/DELETE lewat trigger. | `backend/app/audit.py`, `backend/app/db.py` |
 | 5 | **Halaman publik + QR** | Tanpa login, ringan di HP. Status dan teks rekomendasi apa adanya, waktu terbit dan pembaruan. Keputusan hanya tampil bila supervisor menandainya, dengan label "Keputusan pengelola atau BPBD, bukan informasi PVMBG"; catatan internal tidak pernah tampil. | `backend/app/routers/publik.py`, `web/` |
 | 6 | **Mode SIMULASI** | Gunung dan rekomendasi fiktif untuk latihan dan demo, dengan banner SIMULASI di setiap layar dan basis data terpisah dari data nyata. | `backend/app/magma/simulasi.py` |
+| 7 | **Jendela lahar** | Menutup celah fitur 2: lahar sering datang saat teks rekomendasi **tidak** berubah, jadi antrean biasa diam. Jendela dibuka oleh pemicu: (a) kalimat *Getaran Banjir* pada laporan VAR PVMBG (rekaman seismograf aliran banjir/lahar), (b) prakiraan hujan BMKG yang melewati ambang **yang ditetapkan BPBD** (opsional), atau (c) dibuka manual supervisor. Selama jendela terbuka, objek di alur sungai (jembatan, lokasi kerja, objek bernama sungai, atau titik objek di KRB PVMBG yang menyebut lahar) wajib ditinjau dan keputusannya masuk rekam jejak. Semua kutipan dari MAGMA/BMKG apa adanya; jendela yang berakhir **bukan** pernyataan aman. | `backend/app/lahar.py`, `backend/app/routers/lahar.py`, `web/lahar.html` |
 
 ## 5. Pemanfaatan API MAGMA
 
@@ -73,10 +74,19 @@ Mengacu pada dokumentasi resmi "MAGMA - OPEN API v2". Base URL: `https://vsi.esd
 |---|---|
 | `POST /api/login/stakeholder` | Token bearer dari App ID + Secret Key. Sekali, lalu disimpan di server (izin 0600) dan dipakai ulang |
 | `GET /api/v2/volcano/list` | Tingkat aktivitas resmi tiap gunung (`ga_status`), nama, kabupaten, provinsi, tanggal berlaku |
-| `GET /api/v2/volcano/var` | Teks rekomendasi dari laporan aktivitas (VAR) terakhir tiap gunung, beserta nomor dan tanggal laporan |
+| `GET /api/v2/volcano/var` | Teks rekomendasi dari laporan aktivitas (VAR) terakhir tiap gunung, beserta nomor, periode laporan, tautan ke laporan asli, klimatologi, dan kalimat kegempaan (sinyal *Getaran Banjir* untuk Jendela lahar) |
+| `GET /api/v2/volcano/ven?page=1` | Kejadian letusan terbaru (VEN), ditampilkan apa adanya sebagai konteks Jendela lahar |
+| `GET /api/public/geohazard/my-location` | Kawasan Rawan Bencana dan overlay pemodelan PVMBG di titik koordinat objek (tanpa token), untuk alasan objek ditandai |
 
 - Tingkat aktivitas diambil dari `volcano/list`; label ditampilkan sesuai label resmi ("Level II (Waspada)", dst.).
   Teks rekomendasi disalin apa adanya dari `volcano/var`, tanpa diringkas, diterjemahkan, atau diubah.
+- Waktu terbit laporan diambil dari kalimat periode resmi (`share.description`, misalnya "Tanggal 2026-12-13 pukul
+  06:00-12:00 WIB"). Pada laporan 6 jam (gunung Level III/IV), `noticenumber` memuat jam **awal** periode, sehingga
+  versi sebelumnya menampilkan waktu 6 jam lebih awal dari akhir periode. Halaman publik kini menautkan laporan asli
+  di MAGMA agar pembaca dan panitia bisa mencocokkan.
+- Prakiraan hujan BMKG (`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=...`) **bukan** bagian MAGMA, nonaktif
+  bawaan (`LAHAR_HUJAN_SUMBER=nonaktif`), selalu berlabel "Sumber: BMKG", dan nilainya tidak diubah. Mode simulasi
+  memakai DATA CONTOH berlabel.
 - Kepatuhan batas: login paling banyak 1x per jam (dicatat di basis data agar restart tidak melanggar; kegagalan
   jaringan tidak dihitung), jeda antarpermintaan ≥ 3 detik (`PollGuard`), 2 permintaan per 10 menit
   (±288/hari, batas resmi 60/menit dan 5.000/hari), cache wajib dengan waktu pembaruan.
@@ -88,7 +98,7 @@ Mengacu pada dokumentasi resmi "MAGMA - OPEN API v2". Base URL: `https://vsi.esd
 - **Backend:** Python 3.12+, FastAPI, Uvicorn, SQLAlchemy, SQLite (PostgreSQL lewat `DATABASE_URL`), Pydantic,
   argon2-cffi, segno (QR), httpx.
 - **Frontend:** HTML, CSS, JavaScript biasa. Tanpa framework, build step, CDN, font, atau ikon dari luar.
-- **Pengujian:** pytest (31 tes), pip-audit.
+- **Pengujian:** pytest (42 tes), pip-audit.
 
 Daftar lengkap komponen beserta versi, sumber, dan lisensi: [docs/KOMPONEN.md](docs/KOMPONEN.md).
 Semua komponen sumber terbuka.
@@ -125,6 +135,17 @@ VULKARA_ENV=prod VULKARA_MODE_DATA=live .venv/bin/uvicorn app.main:app_factory -
 `AUDIT_HMAC_KEY` dibuat dengan `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`. Akun dibuat lewat
 terminal server; tidak ada fungsi admin di web. Hosting HTTPS dan langkah lain: [docs/PANDUAN-MANUSIA.md](docs/PANDUAN-MANUSIA.md).
 
+### Jendela lahar
+
+1. Supervisor menandai objek di alur sungai: pilih jenis **Jembatan** atau **Lokasi kerja**, atau isi **nama sungai**
+   dan **koordinat** objek (halaman Objek). Koordinat dipakai membaca KRB PVMBG di titik itu lewat MAGMA.
+2. (Opsional) Supervisor mengisi kode desa adm4 di hulu, ambang hujan per 3 jam, dan **sumber ambang** di halaman
+   Jendela lahar, lalu server dijalankan dengan `LAHAR_HUJAN_SUMBER=bmkg`.
+3. Saat laporan PVMBG mencatat *Getaran Banjir*, prakiraan melewati ambang BPBD, atau supervisor membuka manual,
+   jendela terbuka dan objek di alur sungai muncul sebagai **perlu ditinjau** di halaman Jendela lahar.
+4. Di mode SIMULASI, jalankan dua langkah simulasi: langkah ketiga memuat *Getaran Banjir* fiktif dan DATA CONTOH
+   hujan sehingga jendela terbuka.
+
 ### Alur penggunaan
 
 1. Supervisor mendaftarkan jalur, desa, dan titik kumpul pada gunung yang menjadi wewenangnya (halaman **Objek**).
@@ -148,7 +169,7 @@ terminal server; tidak ada fungsi admin di web. Hosting HTTPS dan langkah lain: 
 
 ### Hasil pemindaian kerentanan dependensi
 
-`pip-audit -r backend/requirements.lock.txt`, 12 Desember 2026:
+`pip-audit -r backend/requirements.lock.txt`, 13 Desember 2026 (setelah Jendela lahar; tidak ada dependensi baru):
 
 ```
 No known vulnerabilities found
@@ -166,11 +187,11 @@ Badan Geologi, atau Kementerian ESDM.
 ```
 backend/
   app/            kode aplikasi (config, db, models, audit, security, magma/, routers/, cli)
-  tests/          31 tes otomatis
+  tests/          42 tes otomatis
   requirements*.txt, requirements.lock.txt
   run-dev.sh      menjalankan demo SIMULASI
 web/              halaman statis (publik dan petugas)
-docs/             KOMPONEN.md, PENJELASAN-KODE.md, PANDUAN-MANUSIA.md, API-KONTRAK.md
+docs/             KOMPONEN.md, PENJELASAN-KODE.md, PANDUAN-MANUSIA.md, API-KONTRAK.md, RISET-JENDELA-LAHAR.md
 .env.example
 ```
 

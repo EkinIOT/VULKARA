@@ -66,11 +66,12 @@ def create_app(settings: Settings | None = None, client: MagmaClient | None = No
         )
         return JSONResponse({"detail": f"Masukan tidak valid: {pesan}"[:500]}, status_code=422)
 
-    from .routers import auth, petugas, publik
+    from .routers import auth, lahar, petugas, publik
 
     app.include_router(publik.router)
     app.include_router(auth.router)
     app.include_router(petugas.router)
+    app.include_router(lahar.router)
 
     @app.get("/api/sehat")
     def sehat():

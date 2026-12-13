@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import logging
 import os
+import re
+import time
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -36,6 +38,32 @@ KUNCI_HASIL_LOGIN = "magma_login_hasil"
 LOGIN_PATH = "/api/login/stakeholder"  # POST, app_id & secret_key sebagai query param; respons {"token", ...}
 DAFTAR_PATH = "/api/v2/volcano/list"  # status resmi tiap gunung (ga_status) + tanggal berlaku + wilayah
 VAR_PATH = "/api/v2/volcano/var"  # laporan aktivitas terakhir tiap gunung, memuat teks rekomendasi
+VEN_PATH = "/api/v2/volcano/ven"  # daftar kejadian letusan terbaru (halaman 1 = 15 kejadian terbaru)
+LOKASI_PATH = "/api/public/geohazard/my-location"  # publik, tanpa token: KRB dan overlay pemodelan di satu titik
+
+ZONA_JAM = {"WIB": 7, "WITA": 8, "WIT": 9}
+# Contoh share.description: "Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2026-12-13 pukul 06:00-12:00 WIB. https://..."
+_POLA_PERIODE = re.compile(
+    r"(Laporan\s+\d+\s+Jam.*?Tanggal\s+(\d{4}-\d{2}-\d{2})\s+pukul\s+(\d{2}):(\d{2})-(\d{2}):(\d{2})\s+(WIB|WITA|WIT))"
+)
+
+
+def periode_laporan(share_description: str | None) -> tuple[str, datetime | None]:
+    """Kalimat periode laporan dari MAGMA (apa adanya) dan akhir periodenya dalam UTC.
+
+    Untuk laporan 6 jam (gunung Level III/IV), noticenumber memuat jam AWAL periode (0600 = 06:00-12:00),
+    sedangkan untuk laporan 24 jam memuat jam akhir (2400). Kalimat periode di share.description tidak ambigu,
+    jadi akhir periode diambil dari sana."""
+    if not share_description:
+        return "", None
+    m = _POLA_PERIODE.search(share_description)
+    if not m:
+        return "", None
+    teks, tanggal, _h1, _m1, h2, m2, zona = m.groups()
+    awal_hari = datetime.strptime(tanggal, "%Y-%m-%d")
+    akhir_lokal = awal_hari + timedelta(hours=int(h2), minutes=int(m2))  # 24:00 → hari berikutnya 00:00
+    tz = timezone(timedelta(hours=ZONA_JAM[zona]))
+    return teks, akhir_lokal.replace(tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
 
 # Label resmi per tingkat, sesuai dokumentasi (latest[].status pada endpoint Tingkat Aktivitas).
 LABEL_LEVEL = {1: "Level I (Normal)", 2: "Level II (Waspada)", 3: "Level III (Siaga)", 4: "Level IV (Awas)"}
@@ -64,7 +92,12 @@ def gabungkan(daftar: list[dict[str, Any]], var: list[dict[str, Any]]) -> list[D
         kode = g["ga_code"]
         level = g.get("ga_status")
         offset = int((g.get("since") or {}).get("timezone_type") or 7)
-        lap = (var_per_kode.get(kode) or {}).get("laporan_terakhir") or {}
+        item_var = var_per_kode.get(kode) or {}
+        lap = item_var.get("laporan_terakhir") or {}
+        share = item_var.get("share") or {}
+        teks_periode, akhir_periode = periode_laporan(share.get("description"))
+        waktu_terbit = akhir_periode or _waktu_laporan(lap.get("noticenumber"), lap.get("tanggal"), offset)
+        gempa = (lap.get("gempa") or {}).get("deskripsi") or []
         hasil.append(
             DataGunung(
                 kode=kode,
@@ -73,12 +106,27 @@ def gabungkan(daftar: list[dict[str, Any]], var: list[dict[str, Any]]) -> list[D
                 level=level,
                 level_label=LABEL_LEVEL.get(level, f"Level {level}"),
                 teks_rekomendasi=lap.get("rekomendasi") or "",  # apa adanya; kosong bila belum ada laporan
-                published_at=_waktu_laporan(lap.get("noticenumber"), lap.get("tanggal"), offset),
+                published_at=waktu_terbit,
                 mentah={
                     "level_berlaku_sejak": (g.get("since") or {}).get("date"),
                     "zona_waktu": (g.get("since") or {}).get("timezone"),
                     "noticenumber": lap.get("noticenumber"),
                     "tanggal_laporan": lap.get("tanggal"),
+                    "periode_laporan": teks_periode,
+                    "url_magma": share.get("url") or "",
+                    "koordinat": {"lat": g.get("ga_lat_gapi"), "lon": g.get("ga_lon_gapi")},
+                    # Bagian laporan yang dipakai JendelaLahar; semua teks apa adanya.
+                    "laporan": {
+                        "noticenumber": lap.get("noticenumber") or "",
+                        "tanggal": lap.get("tanggal") or "",
+                        "periode": teks_periode,
+                        "periode_akhir": iso(akhir_periode) if akhir_periode else None,
+                        "klimatologi": (lap.get("klimatologi") or {}).get("deskripsi") or "",
+                        "gempa": [str(x) for x in gempa if isinstance(x, str)],
+                        "url_magma": share.get("url") or "",
+                    }
+                    if lap.get("noticenumber")
+                    else None,
                 },
             )
         )
@@ -109,6 +157,7 @@ class LiveMagmaClient:
         self.guard = guard
         self._session_factory = session_factory
         self._token: str | None = self._baca_token()
+        self._tunda_hingga: float = 0.0  # monotonic; diisi saat MAGMA menjawab 429 (Retry-After)
         self._http = httpx.Client(
             base_url=settings.magma_base_url,
             timeout=httpx.Timeout(20.0, connect=10.0),
@@ -165,16 +214,36 @@ class LiveMagmaClient:
         return token
 
     # --- data ----------------------------------------------------------------------------------------
-    def _get(self, path: str) -> Any:
-        token = self._token or self._login()
+    def _cek_tunda(self) -> None:
+        sisa = self._tunda_hingga - time.monotonic()
+        if sisa > 0:
+            raise RuntimeError(f"Menunggu Retry-After dari MAGMA ({int(sisa)} detik lagi); tidak mengirim permintaan")
+
+    def _catat_429(self, r: httpx.Response) -> None:
+        if r.status_code != 429:
+            return
+        try:
+            detik = int(float(r.headers.get("Retry-After", "60")))
+        except ValueError:
+            detik = 60
+        # Dokumentasi: jangan mengulang dalam loop; tunggu sampai jendela batas direset.
+        self._tunda_hingga = time.monotonic() + max(detik, 3)
+
+    def _get(self, path: str, params: dict | None = None, auth: bool = True) -> Any:
+        self._cek_tunda()
+        headers = {}
+        if auth:
+            token = self._token or self._login()
+            headers["Authorization"] = f"Bearer {token}"
         self.guard.tunggu_giliran()
-        r = self._http.get(path, headers={"Authorization": f"Bearer {token}"})
-        if r.status_code == 401:
+        r = self._http.get(path, params=params, headers=headers)
+        if auth and r.status_code == 401:
             # Token tidak berlaku lagi. Login ulang hanya bila batas 1x/jam mengizinkan.
             self._token = None
             token = self._login()
             self.guard.tunggu_giliran()
-            r = self._http.get(path, headers={"Authorization": f"Bearer {token}"})
+            r = self._http.get(path, params=params, headers={"Authorization": f"Bearer {token}"})
+        self._catat_429(r)
         if r.status_code != 200:
             raise RuntimeError(f"MAGMA {path}: HTTP {r.status_code} {r.text[:200]}")
         return r.json()
@@ -182,3 +251,51 @@ class LiveMagmaClient:
     def ambil_status(self) -> list[DataGunung]:
         # Dua permintaan per putaran (jeda >= 3 dtk oleh PollGuard); batas resmi 60/menit dan 5.000/hari.
         return gabungkan(self._get(DAFTAR_PATH), self._get(VAR_PATH))
+
+    def ambil_letusan(self) -> list[dict[str, Any]]:
+        """Halaman pertama Daftar Kejadian Letusan (VEN), dinormalkan tanpa mengubah isi teks."""
+        return normalisasi_ven(self._get(VEN_PATH, params={"page": 1}).get("data") or [])
+
+    def cek_lokasi(self, lat: float, lon: float) -> dict[str, Any]:
+        """Geohazard Location Awareness (publik, tanpa token). Tetap lewat PollGuard."""
+        data = self._get(LOKASI_PATH, params={"lat": f"{lat:.6f}", "lng": f"{lon:.6f}"}, auth=False)
+        return potong_lokasi(data.get("data") or {})
+
+
+def normalisasi_ven(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    hasil = []
+    for it in items:
+        if not it.get("id") or not it.get("code_ga"):
+            continue
+        waktu = None
+        try:
+            waktu = parse_waktu(it.get("iso_datetime"))
+        except ValueError:
+            waktu = None
+        lokal = " ".join(x for x in (it.get("local_datetime") or "", it.get("time_zone") or "") if x)
+        hasil.append(
+            {
+                "uuid": str(it["id"]),
+                "kode": str(it["code_ga"]),
+                "waktu": waktu,
+                "waktu_lokal": lokal,
+                "tingkat_aktivitas": it.get("tingkat_aktivitas") or "",
+                "deskripsi_visual": (it.get("deskripsi") or {}).get("visual") or "",
+                "url_magma": (it.get("share") or {}).get("url") or "",
+            }
+        )
+    return hasil
+
+
+def potong_lokasi(data: dict[str, Any]) -> dict[str, Any]:
+    """Ambil bagian gunung api dari respons my-location, apa adanya. ID fitur peta dibuang (tidak bermakna)."""
+
+    def ambil(obj, kunci):
+        return {k: obj.get(k) for k in kunci} if isinstance(obj, dict) else None
+
+    return {
+        "provinsi": data.get("provinsi"),
+        "kab_kota": data.get("kab_kota"),
+        "volcano": ambil(data.get("volcano"), ("namobj", "indga", "remark")),
+        "volcano_advisory": ambil(data.get("volcano_advisory"), ("namobj", "indga", "remark")),
+    }

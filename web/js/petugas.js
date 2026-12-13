@@ -13,6 +13,7 @@
   var elAtribusi = $('#atribusi');
   var elSegar = $('#segar');
   var elSimulasi = $('#aksi-simulasi');
+  var elLahar = $('#ringkas-lahar');
 
   // Hasil {ok, data|err} agar satu bagian gagal tidak menggagalkan yang lain.
   function hasil(p) {
@@ -122,6 +123,18 @@
     elPenarik.appendChild(box);
   }
 
+  /* ----- Ringkas jendela lahar ----- */
+  function tampilLahar(r) {
+    if (!elLahar) return;
+    kosongkan(elLahar);
+    if (!r.ok || !r.data.jumlah_jendela_aktif) return;
+    elLahar.appendChild(el('div', { class: 'catatan-lahar', role: 'status' }, [
+      el('strong', { text: r.data.jumlah_jendela_aktif + ' jendela lahar aktif' }), ' · ',
+      r.data.jumlah_perlu_ditinjau + ' objek di alur sungai perlu ditinjau. ',
+      el('a', { href: 'lahar.html', text: 'Buka jendela lahar →' })
+    ]));
+  }
+
   /* ----- Simulasi ----- */
   function tampilSimulasi(meta) {
     kosongkan(elSimulasi);
@@ -162,7 +175,8 @@
     return Promise.all([
       hasil(api('/api/petugas/antrean')),
       hasil(api('/api/petugas/gunung')),
-      hasil(api('/api/petugas/penarik'))
+      hasil(api('/api/petugas/penarik')),
+      hasil(api('/api/petugas/lahar'))
     ]).then(function (hs) {
       sedangMuat = false;
       terakhirMuat = Date.now();
@@ -176,6 +190,7 @@
       tampilGunung(hs[1]);
       tampilPenarik(hs[2]);
       tampilSimulasi(meta);
+      tampilLahar(hs[3]);
       kosongkan(elAtribusi);
       renderAtribusi(elAtribusi, meta);
       tampilSegar();

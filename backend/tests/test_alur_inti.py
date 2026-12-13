@@ -46,7 +46,7 @@ def test_alur_lengkap(client, demo):
     masuk(client, demo["supervisor"])
     # Awalnya semua objek belum pernah diputuskan → semua di antrean.
     awal = client.get("/api/petugas/antrean").json()
-    assert awal["jumlah_perlu_ditinjau"] == 7
+    assert awal["jumlah_perlu_ditinjau"] == 9
 
     # Putuskan semua objek pada versi saat ini.
     for it in awal["items"]:
@@ -57,10 +57,10 @@ def test_alur_lengkap(client, demo):
         assert r.status_code == 201, r.text
     assert client.get("/api/petugas/antrean").json()["jumlah_perlu_ditinjau"] == 0
 
-    # Rekomendasi Gunung Contoh A berubah → enam objek SIM-A kembali ke antrean, SIM-B tidak.
+    # Rekomendasi Gunung Contoh A berubah → delapan objek SIM-A kembali ke antrean, SIM-B tidak.
     assert _langkah(client)["versi_baru"] == 1
     antre = client.get("/api/petugas/antrean").json()
-    assert antre["jumlah_perlu_ditinjau"] == 6
+    assert antre["jumlah_perlu_ditinjau"] == 8
     assert {i["gunung"]["kode"] for i in antre["items"]} == {"SIM-A"}
 
     # Detail objek: perbandingan kata dengan versi yang terakhir diputuskan.

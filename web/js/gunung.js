@@ -20,10 +20,24 @@
     return s;
   }
 
-  function blokRekomendasi(v) {
+  function blokRekomendasi(v, lap) {
     return el('section', { class: 'kartu blok-rekomendasi tidak-cetak', 'aria-labelledby': 'judul-rek' }, [
       el('h2', { id: 'judul-rek', class: 'judul-kecil', text: 'Rekomendasi PVMBG (teks asli, tanpa diubah)' }),
-      el('div', { class: 'teks-rekomendasi', text: v.teks_rekomendasi || '' })
+      el('div', { class: 'teks-rekomendasi', text: v.teks_rekomendasi || '' }),
+      lap && lap.periode ? el('p', { class: 'kecil', text: lap.periode }) : null,
+      lap && lap.url_magma ? el('p', { class: 'tautan-sumber' }, el('a', {
+        href: lap.url_magma, rel: 'noopener noreferrer', target: '_blank', text: 'Cocokkan dengan laporan asli di MAGMA Indonesia'
+      })) : null
+    ]);
+  }
+
+  /* Kalimat kegempaan "Getaran Banjir" dari laporan terakhir PVMBG, apa adanya (rekaman aliran banjir/lahar). */
+  function blokGetaranBanjir(lap) {
+    if (!lap || !lap.getaran_banjir || !lap.getaran_banjir.length) return null;
+    return el('section', { class: 'kartu tidak-cetak', 'aria-labelledby': 'judul-gb' }, [
+      el('h2', { id: 'judul-gb', class: 'judul-kecil', text: 'Catatan Getaran Banjir pada laporan terakhir PVMBG' }),
+      el('blockquote', { class: 'kutipan' }, lap.getaran_banjir.map(function (k) { return el('p', { text: k }); })),
+      el('p', { class: 'kecil', text: (lap.periode || '') + '. Kalimat dikutip apa adanya dari laporan aktivitas. Ikuti rekomendasi PVMBG dan arahan BPBD setempat.' })
     ]);
   }
 
@@ -83,7 +97,9 @@
     var samping = el('div', { class: 'kolom-samping' });
     if (v) {
       utama.appendChild(blokStatus(v));
-      utama.appendChild(blokRekomendasi(v));
+      utama.appendChild(blokRekomendasi(v, res.laporan_terakhir));
+      var gb = blokGetaranBanjir(res.laporan_terakhir);
+      if (gb) utama.appendChild(gb);
     } else {
       utama.appendChild(el('p', { class: 'kartu kosong tidak-cetak', text: 'Belum ada data status dan rekomendasi untuk gunung ini.' }));
     }

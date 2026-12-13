@@ -44,8 +44,11 @@ def versi_terbaru(db: Session, gunung_id: int) -> VersiRekomendasi | None:
     )
 
 
-def simpan(db: Session, data: list[DataGunung], sumber: str) -> int:
-    """Simpan hasil penarikan. Mengembalikan jumlah versi baru."""
+def simpan(db: Session, data: list[DataGunung], sumber: str, laporan_baru: list[int] | None = None) -> int:
+    """Simpan hasil penarikan. Mengembalikan jumlah versi baru. ID laporan VAR yang baru (untuk JendelaLahar)
+    ditambahkan ke `laporan_baru` bila diberikan."""
+    from ..lahar import simpan_laporan
+
     sekarang = utcnow().replace(microsecond=0)
     baru = 0
     for d in data:
@@ -56,6 +59,11 @@ def simpan(db: Session, data: list[DataGunung], sumber: str) -> int:
             db.flush()
         else:
             g.nama, g.wilayah = d.nama, d.wilayah
+        lap = d.mentah.get("laporan") if isinstance(d.mentah, dict) else None
+        if lap:
+            row = simpan_laporan(db, g, lap, sumber)
+            if row is not None and laporan_baru is not None:
+                laporan_baru.append(row.id)
         h = hash_isi(d)
         akhir = versi_terbaru(db, g.id)
         if akhir is not None and akhir.hash_isi == h:
@@ -97,20 +105,35 @@ def simpan(db: Session, data: list[DataGunung], sumber: str) -> int:
     return baru
 
 
-def tarik_sekali(client: MagmaClient) -> int:
+def tarik_sekali(client: MagmaClient, settings=None) -> int:
     """Satu putaran penarikan. Galat dicatat (bukan dilempar) agar penjadwal tetap jalan."""
+    laporan_baru: list[int] = []
     try:
         data = client.ambil_status()
         with new_session() as db:
-            n = simpan(db, data, client.sumber)
+            n = simpan(db, data, client.sumber, laporan_baru)
         if n:
             log.info("Penarik: %d versi baru", n)
-        return n
     except Exception as e:  # noqa: BLE001 - galat apa pun dicatat untuk layar status
         log.exception("Penarik gagal")
         with new_session() as db:
             state.put(db, KUNCI_GALAT, {"waktu": iso(utcnow()), "pesan": f"{type(e).__name__}: {e}"[:500]})
         return 0
+    # JendelaLahar berjalan setelah status tersimpan dan tidak pernah menggagalkan penarikan status.
+    try:
+        from .. import lahar
+
+        if settings is None:
+            from ..runtime import rt
+
+            settings = rt().settings
+        with new_session() as db:
+            hasil = lahar.putaran(db, settings, client, laporan_baru)
+        if hasil.get("pemicu"):
+            log.info("JendelaLahar: %d pemicu baru", hasil["pemicu"])
+    except Exception:  # noqa: BLE001
+        log.exception("JendelaLahar gagal")
+    return n
 
 
 @dataclass
@@ -120,8 +143,10 @@ class Penjadwal:
     _task: asyncio.Task | None = None
 
     async def _loop(self) -> None:
+        from ..runtime import rt
+
         while True:
-            await asyncio.to_thread(tarik_sekali, self.client)
+            await asyncio.to_thread(tarik_sekali, self.client, rt().settings)
             await asyncio.sleep(self.interval_detik)
 
     def mulai(self) -> None:

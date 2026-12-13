@@ -6,6 +6,7 @@ from datetime import datetime
 from sqlalchemy import (
     Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -20,6 +21,9 @@ JENIS_OBJEK = {
     "jalur": "Jalur pendakian",
     "desa": "Desa",
     "titik_kumpul": "Titik kumpul",
+    # Ditambahkan untuk JendelaLahar: objek di alur sungai yang berhulu di gunung api.
+    "jembatan": "Jembatan / penyeberangan sungai",
+    "lokasi_kerja": "Lokasi kerja di alur sungai (mis. tambang pasir)",
 }
 
 TINDAKAN = {
@@ -77,6 +81,10 @@ class Objek(Base):
     aktif: Mapped[bool] = mapped_column(Boolean, default=True)
     dibuat_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     dibuat_oleh_id: Mapped[int | None] = mapped_column(ForeignKey("pengguna.id"), nullable=True)
+    # JendelaLahar (opsional, diisi supervisor): koordinat objek dan nama sungai terdekat.
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lon: Mapped[float | None] = mapped_column(Float, nullable=True)
+    sungai: Mapped[str] = mapped_column(String(200), default="")
 
     gunung: Mapped[Gunung] = relationship()
 
@@ -159,3 +167,119 @@ class AppState(Base):
     __tablename__ = "app_state"
     kunci: Mapped[str] = mapped_column(String(64), primary_key=True)
     nilai: Mapped[str] = mapped_column(Text)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# JendelaLahar. Semua kolom teks dari MAGMA/BMKG disimpan apa adanya (tidak diringkas atau diubah).
+# ---------------------------------------------------------------------------------------------------------
+
+
+class LaporanVar(Base):
+    """Satu laporan aktivitas (VAR) per gunung, persis seperti dari MAGMA. Dipakai untuk sinyal 'Getaran Banjir'
+    (rekaman seismograf PVMBG untuk aliran banjir/lahar) dan untuk tautan ke laporan asli."""
+
+    __tablename__ = "laporan_var"
+    __table_args__ = (UniqueConstraint("gunung_id", "noticenumber"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    gunung_id: Mapped[int] = mapped_column(ForeignKey("gunung.id"), index=True)
+    noticenumber: Mapped[str] = mapped_column(String(32))
+    tanggal: Mapped[str] = mapped_column(String(16), default="")
+    periode: Mapped[str] = mapped_column(Text, default="")  # kalimat periode dari MAGMA, apa adanya
+    periode_akhir: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)  # UTC
+    klimatologi: Mapped[str] = mapped_column(Text, default="")
+    gempa_json: Mapped[str] = mapped_column(Text, default="[]")  # daftar kalimat kegempaan apa adanya
+    url_magma: Mapped[str] = mapped_column(String(300), default="")
+    sumber: Mapped[str] = mapped_column(String(16))
+    diambil_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    gunung: Mapped[Gunung] = relationship()
+
+
+class KejadianLetusan(Base):
+    """Kejadian letusan (VEN) dari MAGMA, apa adanya."""
+
+    __tablename__ = "kejadian_letusan"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    uuid: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    gunung_id: Mapped[int] = mapped_column(ForeignKey("gunung.id"), index=True)
+    waktu: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)  # UTC
+    waktu_lokal: Mapped[str] = mapped_column(String(40), default="")  # mis. "2026-12-05 12:39:00 WIB"
+    tingkat_aktivitas: Mapped[str] = mapped_column(String(60), default="")
+    deskripsi_visual: Mapped[str] = mapped_column(Text, default="")
+    url_magma: Mapped[str] = mapped_column(String(300), default="")
+    sumber: Mapped[str] = mapped_column(String(16))
+    diambil_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class CekLokasi(Base):
+    """Hasil Geohazard Location Awareness MAGMA untuk koordinat objek (KRB dan overlay pemodelan PVMBG)."""
+
+    __tablename__ = "cek_lokasi"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    objek_id: Mapped[int] = mapped_column(ForeignKey("objek.id"), unique=True, index=True)
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    data_json: Mapped[str] = mapped_column(Text, default="{}")  # potongan respons apa adanya
+    sumber: Mapped[str] = mapped_column(String(16))
+    diambil_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class PengaturanLahar(Base):
+    """Pengaturan BPBD per gunung. Ambang hujan ditetapkan BPBD (bukan oleh VULKARA) dan wajib disertai sumbernya."""
+
+    __tablename__ = "pengaturan_lahar"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    gunung_id: Mapped[int] = mapped_column(ForeignKey("gunung.id"), unique=True, index=True)
+    adm4_hulu: Mapped[str] = mapped_column(String(20), default="")  # kode desa (adm4) untuk prakiraan BMKG
+    ambang_mm_3jam: Mapped[float | None] = mapped_column(Float, nullable=True)
+    sumber_ambang: Mapped[str] = mapped_column(Text, default="")
+    durasi_jam: Mapped[int] = mapped_column(Integer, default=24)
+    diatur_oleh_id: Mapped[int | None] = mapped_column(ForeignKey("pengguna.id"), nullable=True)
+    diatur_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class PrakiraanHujan(Base):
+    """Prakiraan hujan terakhir per gunung dari penyedia di luar MAGMA (BMKG) atau DATA CONTOH di simulasi."""
+
+    __tablename__ = "prakiraan_hujan"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    gunung_id: Mapped[int] = mapped_column(ForeignKey("gunung.id"), unique=True, index=True)
+    penyedia: Mapped[str] = mapped_column(String(16))  # "bmkg" | "contoh"
+    lokasi_json: Mapped[str] = mapped_column(Text, default="{}")
+    slot_json: Mapped[str] = mapped_column(Text, default="[]")  # [{waktu_lokal, waktu_utc, tp, cuaca}] apa adanya
+    diambil_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class JendelaLahar(Base):
+    """Jendela waspada lahar: dibuka oleh pemicu (rekaman Getaran Banjir PVMBG, prakiraan hujan melewati ambang
+    BPBD, atau dibuka manual), lalu objek di alur sungai wajib ditinjau. Berakhir otomatis bila tidak ada pemicu
+    baru selama durasi yang ditetapkan. Berakhirnya jendela bukan pernyataan aman."""
+
+    __tablename__ = "jendela_lahar"
+    __table_args__ = (UniqueConstraint("gunung_id", "nomor"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    gunung_id: Mapped[int] = mapped_column(ForeignKey("gunung.id"), index=True)
+    nomor: Mapped[int] = mapped_column(Integer)
+    dibuka_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    berakhir_at: Mapped[datetime] = mapped_column(DateTime)
+    ditutup_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    alasan_tutup: Mapped[str] = mapped_column(Text, default="")
+    pemicu_json: Mapped[str] = mapped_column(Text, default="[]")
+    sumber: Mapped[str] = mapped_column(String(16))
+
+    gunung: Mapped[Gunung] = relationship()
+
+
+class KeputusanLahar(Base):
+    __tablename__ = "keputusan_lahar"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    objek_id: Mapped[int] = mapped_column(ForeignKey("objek.id"), index=True)
+    jendela_id: Mapped[int] = mapped_column(ForeignKey("jendela_lahar.id"), index=True)
+    pengguna_id: Mapped[int] = mapped_column(ForeignKey("pengguna.id"))
+    tindakan: Mapped[str] = mapped_column(String(32))
+    catatan: Mapped[str] = mapped_column(Text)
+    diputuskan_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    objek: Mapped[Objek] = relationship()
+    jendela: Mapped[JendelaLahar] = relationship()
+    pengguna: Mapped[Pengguna] = relationship()

@@ -115,6 +115,9 @@ def objek_dict(st: StatusObjek) -> dict[str, Any]:
         "jenis": o.jenis,
         "jenis_label": JENIS_OBJEK[o.jenis],
         "keterangan": o.keterangan,
+        "sungai": o.sungai or "",
+        "lat": o.lat,
+        "lon": o.lon,
         "gunung": {"kode": o.gunung.kode, "nama": o.gunung.nama},
         "perlu_ditinjau": st.perlu_ditinjau,
         "keputusan_terakhir": keputusan_dict(st.keputusan_terakhir, dengan_catatan=False)

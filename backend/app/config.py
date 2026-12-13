@@ -61,6 +61,10 @@ class Settings:
     session_hours: int
     start_poller: bool
     extra: dict = field(default_factory=dict)
+    # JendelaLahar. Prakiraan hujan berasal dari luar MAGMA, jadi nonaktif kecuali diaktifkan dengan sadar.
+    lahar_hujan_sumber: str = "nonaktif"  # "nonaktif" | "bmkg" (mode simulasi selalu memakai DATA CONTOH)
+    bmkg_base_url: str = "https://api.bmkg.go.id"
+    lahar_hujan_interval_seconds: int = 1800
 
     @property
     def is_dev(self) -> bool:
@@ -132,4 +136,14 @@ def load_settings() -> Settings:
         cookie_secure=_bool("COOKIE_SECURE", public_base_url.startswith("https://")),
         session_hours=_int("SESSION_HOURS", 12),
         start_poller=_bool("VULKARA_START_POLLER", env != "test"),
+        lahar_hujan_sumber=_sumber_hujan(),
+        bmkg_base_url=os.environ.get("BMKG_BASE_URL", "https://api.bmkg.go.id").rstrip("/"),
+        lahar_hujan_interval_seconds=max(600, _int("LAHAR_HUJAN_INTERVAL_SECONDS", 1800)),
     )
+
+
+def _sumber_hujan() -> str:
+    nilai = os.environ.get("LAHAR_HUJAN_SUMBER", "nonaktif").strip().lower() or "nonaktif"
+    if nilai not in {"nonaktif", "bmkg"}:
+        raise ConfigError("LAHAR_HUJAN_SUMBER harus nonaktif atau bmkg")
+    return nilai

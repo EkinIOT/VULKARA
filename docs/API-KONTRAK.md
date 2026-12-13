@@ -132,7 +132,10 @@ pernah diputuskan. `diff` adalah perbandingan kata per kata dari pembanding ke t
 
 Kode tindakan: `tidak_ada_perubahan`, `dibatasi`, `ditutup`, `perlu_info`, `tidak_terdampak`.
 
-### `POST /api/petugas/objek`  (supervisor) body `{"gunung_kode": "SIM-A", "jenis": "jalur"|"desa"|"titik_kumpul", "nama": "...", "keterangan": "..."}`
+### `POST /api/petugas/objek`  (supervisor) body `{"gunung_kode": "SIM-A", "jenis": "jalur"|"desa"|"titik_kumpul"|"jembatan"|"lokasi_kerja", "nama": "...", "keterangan": "...", "sungai": "", "lat": null, "lon": null}`
+
+### `POST /api/petugas/objek/{id}/lokasi`  (supervisor) body `{"sungai": "Kali Watu", "lat": -7.29, "lon": 110.29}` → `{"objek": {...}}`
+Lintang −11,5…6,5 dan bujur 94,5…141,5 (rentang Geohazard Location Awareness); keduanya diisi atau keduanya `null`.
 201 → `{"objek": {...}}`
 
 ### `POST /api/petugas/keputusan/{id}/publik`  (supervisor) body `{"tampil_publik": true}` → `{"keputusan": {...}}`
@@ -154,3 +157,26 @@ Kode tindakan: `tidak_ada_perubahan`, `dibatasi`, `ditutup`, `perlu_info`, `tida
 
 ### `POST /api/petugas/simulasi/langkah`  (supervisor, hanya mode simulasi) → menjalankan langkah skenario berikutnya dan
 penarikan data segera. → `{"langkah_simulasi": 2, "versi_baru": 1}`
+
+
+## Jendela lahar (login wajib)
+
+Semua kutipan (`kutipan`, `klimatologi`, `getaran_banjir`, `deskripsi_visual`, `remark`, slot `tp`) adalah teks/nilai
+sumber apa adanya. Setiap blok membawa `sumber`; data simulasi berlabel `DATA CONTOH`.
+
+### `GET /api/petugas/lahar`
+`{"meta": {..., "catatan_lahar", "sumber_hujan": "nonaktif"|"bmkg"|"contoh", "lahar_galat"}, "jumlah_jendela_aktif", "jumlah_perlu_ditinjau", "items": [{"kode", "nama", "level", "level_label", "jendela": {...}|null, "jumlah_objek_alur_sungai", "jumlah_objek_lain", "jumlah_perlu_ditinjau", "laporan_terakhir": {...}, "pengaturan": {...}|null, "prakiraan": {"sumber", "slot_melewati_ambang", "tp_tertinggi"}|null}]}`
+Hanya gunung dalam wewenang pengguna yang punya objek di alur sungai atau jendela aktif.
+
+### `GET /api/petugas/lahar/{kode}`
+`{"meta", "gunung", "versi", "kalimat_lahar": ["baris rekomendasi yang menyebut lahar"], "laporan_terakhir": {"periode", "periode_akhir", "klimatologi", "getaran_banjir": [...], "url_magma", "sumber"}, "riwayat_getaran_banjir": [...], "letusan_terbaru": [...], "prakiraan": {"sumber", "lokasi", "slot": [{"waktu_lokal", "waktu_utc", "tp", "cuaca", "melewati_ambang"}], "ambang_mm_3jam", "sumber_ambang"}|null, "pengaturan", "jendela": {"id", "nomor", "aktif", "dibuka_at", "berakhir_at", "pemicu": [...]}|null, "riwayat_jendela", "objek": [{"id", "nama", "jenis", "sungai", "lat", "lon", "alasan": [{"jenis", "teks", "kutipan"?, "sumber"?}], "lokasi", "keputusan", "perlu_ditinjau"}], "jumlah_objek_lain", "pilihan_tindakan"}`
+
+### `POST /api/petugas/lahar/{kode}/keputusan` body `{"objek_id": 5, "jendela_id": 2, "tindakan": "ditutup", "catatan": "min 3 karakter"}`
+201 `{"keputusan": {...}}`; 409 bila tidak ada jendela aktif, `jendela_id` bukan jendela aktif, atau objek tidak ditandai.
+
+### `POST /api/petugas/lahar/{kode}/jendela/buka` (supervisor) body `{"catatan": "alasan"}` → 201 `{"jendela": {...}}`
+### `POST /api/petugas/lahar/{kode}/jendela/tutup` (supervisor) body `{"catatan": "alasan"}` → `{"jendela": {...}}`; 409 bila tidak ada jendela aktif
+### `POST /api/petugas/lahar/{kode}/pengaturan` (supervisor) body `{"adm4_hulu": "35.08.01.2001", "ambang_mm_3jam": 20, "sumber_ambang": "wajib bila ambang diisi", "durasi_jam": 24}` → `{"pengaturan", "peringatan"}`
+
+### Tambahan pada `GET /api/publik/gunung/{kode}`
+`"laporan_terakhir": {"periode", "periode_akhir", "url_magma", "getaran_banjir": [...], "sumber"}|null`. Tidak memuat jendela, keputusan lahar, atau catatan internal.

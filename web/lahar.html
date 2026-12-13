@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Jendela lahar — VULKARA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/vulkara.css">
+<script src="js/common.js" defer></script>
+<script src="js/lahar.js" defer></script>
+</head>
+<body class="hal-lahar staf">
+<a class="lewati" href="#isi">Lewati ke isi</a>
+<header class="kepala">
+  <div class="wadah kepala-dalam">
+    <a class="merek" href="index.html"><span class="merek-nama">VULKARA</span><span class="merek-tagline">Dari rekomendasi PVMBG ke tindakan yang tercatat</span></a>
+    <p class="info-pengguna" id="info-pengguna" aria-live="polite"></p>
+  </div>
+  <nav class="nav-staf" aria-label="Navigasi petugas">
+    <ul class="wadah">
+      <li><a href="petugas.html">Antrean</a></li>
+      <li><a href="objek.html">Objek</a></li>
+      <li><a href="lahar.html" aria-current="page">Jendela lahar</a></li>
+      <li><a href="audit.html">Rekam jejak</a></li>
+      <li><a href="index.html">Halaman publik</a></li>
+      <li><button type="button" class="tautan-tombol" data-keluar>Keluar</button></li>
+    </ul>
+  </nav>
+</header>
+<main id="isi" class="wadah">
+  <div class="judul-baris">
+    <h1>Jendela lahar</h1>
+    <p class="segar" id="segar" aria-live="polite"></p>
+  </div>
+  <p class="pengantar">Antrean tinjau biasa hanya bergerak saat teks rekomendasi PVMBG berubah. Lahar sering datang saat rekomendasi <strong>tidak</strong> berubah. Jendela lahar membuka tinjauan untuk objek di alur sungai ketika ada pemicu: rekaman <em>Getaran Banjir</em> pada laporan PVMBG, prakiraan hujan yang melewati ambang yang ditetapkan BPBD, atau dibuka manual oleh supervisor.</p>
+  <p class="catatan-lahar" id="catatan-lahar"></p>
+  <div id="ringkasan-lahar" aria-live="polite"></div>
+  <div id="detail-lahar" aria-live="polite"></div>
+  <div id="atribusi"></div>
+</main>
+</body>
+</html>

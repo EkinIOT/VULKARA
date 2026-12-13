@@ -10,6 +10,7 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import lahar as LH
 from .. import layanan as L
 from ..db import get_db, iso
 from ..magma.ingest import versi_terbaru
@@ -63,10 +64,16 @@ def detail(kode: str = KodeGunung, db: Session = Depends(get_db)):
                 "untuk_versi_terbaru": bool(v and k.versi_id == v.id),
             }
         )
+    # Laporan VAR terakhir: periode resmi dan tautan ke halaman asli MAGMA untuk dicocokkan pembaca.
+    lap = LH.laporan_dict(LH.laporan_terakhir(db, g.id))
+    laporan = None
+    if lap:
+        laporan = {k: lap[k] for k in ("periode", "periode_akhir", "url_magma", "getaran_banjir", "sumber")}
     return {
         "meta": L.meta(db, s),
         "gunung": {"kode": g.kode, "nama": g.nama, "wilayah": g.wilayah},
         "versi": versi,
+        "laporan_terakhir": laporan,
         "keputusan_publik": keputusan_publik,
         "label_keputusan": L.LABEL_KEPUTUSAN,
         "qr_url": f"/api/publik/gunung/{quote(g.kode)}/qr.svg",

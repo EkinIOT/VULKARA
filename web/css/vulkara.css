@@ -620,3 +620,54 @@ ins { background: #d9f0de; color: #0f3d1c; text-decoration: underline; text-deco
   .atribusi strong, .atribusi-disclaimer { color: #000; }
   a { color: #000; text-decoration: none; }
 }
+
+/* ---------- Jendela lahar ---------- */
+.tag-netral { background: #eef0f3; color: var(--teks-2); border: 1px solid var(--garis-kuat); }
+.catatan-lahar {
+  padding: .6rem .85rem;
+  border-left: 4px solid var(--waspada-garis);
+  background: var(--waspada-latar);
+  color: var(--waspada-teks);
+  border-radius: var(--radius);
+  font-size: .95rem;
+}
+.catatan-lahar:empty { display: none; }
+.kartu-jendela-aktif { border-color: var(--waspada-garis); border-left-width: 6px; }
+.blok-jendela { margin: 1rem 0; }
+.kutipan {
+  margin: .4rem 0 .6rem;
+  padding: .5rem .8rem;
+  border-left: 4px solid var(--garis-kuat);
+  background: #faf9f6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.kutipan p { margin: 0 0 .35rem; }
+.kutipan p:last-child { margin-bottom: 0; }
+.sumber-label { font-size: .85rem; color: var(--teks-2); margin: .25rem 0 .5rem; }
+.sumber-sebaris { font-size: .85rem; color: var(--teks-2); }
+.sumber-contoh { color: var(--sim); }
+.lencana-contoh {
+  display: inline-block;
+  padding: 0 .45rem;
+  border-radius: 4px;
+  background: var(--sim);
+  color: #fff;
+  font-weight: 700;
+  font-size: .75rem;
+  letter-spacing: .06em;
+}
+.daftar-pemicu, .daftar-alasan, .daftar-riwayat { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
+.daftar-pemicu > li, .daftar-riwayat > li { margin-bottom: .75rem; }
+.daftar-alasan > li { margin-bottom: .4rem; }
+.judul-alasan { font-size: .95rem; margin: .75rem 0 .25rem; }
+.tabel-hujan .baris-lewat td { background: var(--waspada-latar); font-weight: 600; }
+.form-jendela, .form-keputusan-lahar { margin-top: .75rem; }
+.sinyal-kecil .kutipan { font-size: .9rem; }
+.tautan-sumber { font-size: .95rem; }
+.tumpuk { display: grid; gap: 1rem; margin: 1rem 0; }
+.tumpuk > .kartu { margin: 0; }
+.kelompok-lahar { border: 1px dashed var(--garis-kuat); border-radius: var(--radius); padding: .75rem; }
+.kelompok-lahar legend { font-weight: 600; padding: 0 .35rem; }
+.ubah-lokasi { margin: .25rem 0 .5rem; }
+.ubah-lokasi summary { cursor: pointer; color: var(--tautan); font-size: .9rem; }

@@ -15,7 +15,7 @@ from ..magma.ingest import KUNCI_GALAT, KUNCI_SUKSES, tarik_sekali, versi_terbar
 from ..magma.simulasi import LANGKAH, SimulatedMagmaClient
 from ..models import TINDAKAN, AuditLog, Gunung, Keputusan, Objek, Pengguna
 from ..runtime import rt
-from ..schemas import KeputusanIn, ObjekIn, PublikIn
+from ..schemas import KeputusanIn, ObjekIn, ObjekLokasiIn, PublikIn
 from ..security import pengguna_saat_ini, wajib_supervisor
 
 router = APIRouter(prefix="/api/petugas", tags=["petugas"])
@@ -139,14 +139,44 @@ def buat_objek(body: ObjekIn, db: Session = Depends(get_db), p: Pengguna = Depen
         raise HTTPException(404, "Gunung tidak ditemukan")
     if not p.boleh_gunung(g.kode):
         raise HTTPException(403, "Gunung ini di luar wewenang Anda")
-    o = Objek(gunung_id=g.id, jenis=body.jenis, nama=body.nama, keterangan=body.keterangan, dibuat_oleh_id=p.id)
+    o = Objek(
+        gunung_id=g.id, jenis=body.jenis, nama=body.nama, keterangan=body.keterangan, dibuat_oleh_id=p.id,
+        lat=body.lat, lon=body.lon, sungai=body.sungai,
+    )
     db.add(o)
     db.flush()
     audit.catat(
-        db, "objek_didaftarkan", "objek", o.id, {"gunung": g.kode, "jenis": o.jenis, "nama": o.nama}, aktor=p
+        db,
+        "objek_didaftarkan",
+        "objek",
+        o.id,
+        {"gunung": g.kode, "jenis": o.jenis, "nama": o.nama, "sungai": o.sungai, "lat": o.lat, "lon": o.lon},
+        aktor=p,
     )
     db.refresh(o)
     st = L.StatusObjek(o, versi_terbaru(db, g.id), None)
+    return {"objek": L.objek_dict(st)}
+
+
+@router.post("/objek/{objek_id}/lokasi")
+def ubah_lokasi_objek(
+    objek_id: int, body: ObjekLokasiIn, db: Session = Depends(get_db), p: Pengguna = Depends(wajib_supervisor)
+):
+    """Koordinat dan sungai objek untuk JendelaLahar. Cek lokasi ke MAGMA dilakukan penarik pada putaran berikutnya."""
+    o = _objek_berwenang(db, objek_id, p)
+    sebelum = {"sungai": o.sungai, "lat": o.lat, "lon": o.lon}
+    o.lat, o.lon, o.sungai = body.lat, body.lon, body.sungai
+    db.flush()
+    audit.catat(
+        db,
+        "objek_lokasi_diubah",
+        "objek",
+        o.id,
+        {"objek": o.nama, "sebelum": sebelum, "sesudah": {"sungai": o.sungai, "lat": o.lat, "lon": o.lon}},
+        aktor=p,
+    )
+    db.refresh(o)
+    st = L.StatusObjek(o, versi_terbaru(db, o.gunung_id), L.keputusan_terakhir(db, o.id))
     return {"objek": L.objek_dict(st)}
 
 
@@ -235,5 +265,5 @@ def langkah_simulasi(db: Session = Depends(get_db), p: Pengguna = Depends(wajib_
         raise HTTPException(409, "Hanya tersedia di mode SIMULASI")
     langkah = client.maju(db)
     audit.catat(db, "simulasi_langkah", "simulasi", None, {"langkah": langkah + 1}, aktor=p)
-    baru = tarik_sekali(client)
+    baru = tarik_sekali(client, rt().settings)
     return {"langkah_simulasi": langkah + 1, "versi_baru": baru}

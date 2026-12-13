@@ -84,11 +84,33 @@ _PG_AUDIT_TRIGGERS = [
 ]
 
 
+# Kolom yang ditambahkan setelah versi pertama. create_all tidak menambah kolom ke tabel yang sudah ada, jadi
+# basis data lama (misalnya dari uji coba tim sebelumnya) dilengkapi di sini tanpa menghapus data.
+_KOLOM_BARU = {
+    "objek": [("lat", "FLOAT"), ("lon", "FLOAT"), ("sungai", "VARCHAR(200) DEFAULT '' NOT NULL")],
+}
+
+
+def _tambah_kolom_baru(eng: Engine) -> None:
+    from sqlalchemy import inspect
+
+    insp = inspect(eng)
+    with eng.begin() as conn:
+        for tabel, kolom in _KOLOM_BARU.items():
+            if not insp.has_table(tabel):
+                continue
+            ada = {c["name"] for c in insp.get_columns(tabel)}
+            for nama, tipe in kolom:
+                if nama not in ada:
+                    conn.execute(text(f"ALTER TABLE {tabel} ADD COLUMN {nama} {tipe}"))
+
+
 def create_all() -> None:
     from . import models  # noqa: F401 - mendaftarkan tabel
 
     eng = engine()
     Base.metadata.create_all(eng)
+    _tambah_kolom_baru(eng)
     triggers = _SQLITE_AUDIT_TRIGGERS if eng.dialect.name == "sqlite" else _PG_AUDIT_TRIGGERS
     if eng.dialect.name in {"sqlite", "postgresql"}:
         with eng.begin() as conn:

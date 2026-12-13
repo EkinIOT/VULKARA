@@ -117,6 +117,17 @@ Banner SIMULASI otomatis tampil. Data yang dikumpulkan/dinilai harus mode live.
 - [ ] Rekam video demo (alur: rekomendasi berubah → antrean → keputusan → rekam jejak → halaman publik + QR).
 - [ ] Kumpulkan sebelum 14 Desember 2026.
 
+## 6a. Jendela lahar (±10 menit)
+
+1. Di halaman **Objek**, untuk tiap jembatan, lokasi kerja (mis. tambang pasir), dan desa di bantaran sungai: pilih
+   jenis yang sesuai, isi **nama sungai persis seperti tertulis di rekomendasi PVMBG** (mis. "Besuk Kobokan"), dan
+   isi koordinat bila ada. KRB di titik itu dibaca dari MAGMA pada putaran penarikan berikutnya (≤ 3 objek per putaran).
+2. (Opsional) Prakiraan hujan BMKG: isi `LAHAR_HUJAN_SUMBER=bmkg` di `.env`, lalu di halaman **Jendela lahar** isi
+   kode desa adm4 di hulu, ambang mm per 3 jam, dan **sumber ambang** (SOP/kajian BPBD). Tanpa ambang, prakiraan
+   hanya ditampilkan dan tidak membuka jendela. Tanyakan ke panitia bila ragu soal sumber data di luar MAGMA.
+3. Uji: `.venv/bin/python -m app.cli tarik` mencetak ringkasan JendelaLahar (laporan baru, letusan, cek lokasi,
+   prakiraan, pemicu).
+
 ## 7. Jika kredensial bocor
 
 Segera lapor ke panitia lewat kanal resmi (bukan grup peserta), hentikan server, hapus `backend/data/.magma_token`,

@@ -77,7 +77,8 @@ Dihasilkan dari lingkungan terpasang (`backend/requirements.lock.txt`). Periksa 
 | Python | Runtime | PSF-2.0 |
 | SQLite | Basis data bawaan | Domain publik |
 | Sisi klien | HTML, CSS, JavaScript buatan tim, tanpa pustaka, CDN, font, atau ikon dari luar | Kode tim |
-| Data | API MAGMA Indonesia (PVMBG), diakses sesuai ketentuan lomba | Milik PVMBG |
+| Data | API MAGMA Indonesia (PVMBG), diakses sesuai ketentuan lomba: `volcano/list`, `volcano/var`, `volcano/ven`, `public/geohazard/my-location` | Milik PVMBG |
+| Data (opsional, nonaktif bawaan) | Prakiraan cuaca terbuka BMKG `api.bmkg.go.id/publik/prakiraan-cuaca?adm4=...` untuk Jendela lahar. Hanya aktif bila `LAHAR_HUJAN_SUMBER=bmkg`. Ketentuan penggunaan BMKG: wajib atribusi "Sumber: BMKG" dan tidak boleh mengubah keutuhan data; VULKARA menampilkan nilai `tp` apa adanya dengan label sumber. Alternatif tanpa layanan luar: jendela dibuka oleh Getaran Banjir dari laporan PVMBG atau manual oleh supervisor. Bila panitia menilai sumber ini perlu persetujuan tertulis (Ketentuan Teknis 10.5/10.6), biarkan nonaktif. | Data publik pemerintah (BMKG), ketentuan penggunaan BMKG |
 
 ## Alat bantu pengembangan (tidak wajib open source)
 

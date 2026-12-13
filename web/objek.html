@@ -21,6 +21,7 @@
     <ul class="wadah">
       <li><a href="petugas.html">Antrean</a></li>
       <li><a href="objek.html" aria-current="page">Objek</a></li>
+      <li><a href="lahar.html">Jendela lahar</a></li>
       <li><a href="audit.html">Rekam jejak</a></li>
       <li><a href="index.html">Halaman publik</a></li>
       <li><button type="button" class="tautan-tombol" data-keluar>Keluar</button></li>
@@ -29,7 +30,7 @@
 </header>
 <main id="isi" class="wadah">
   <h1>Daftar objek</h1>
-  <p class="pengantar">Jalur pendakian, desa, dan titik kumpul yang terdaftar. Setiap perubahan rekomendasi PVMBG membuat objek pada gunung tersebut perlu ditinjau.</p>
+  <p class="pengantar">Jalur pendakian, desa, titik kumpul, jembatan, dan lokasi kerja yang terdaftar. Setiap perubahan rekomendasi PVMBG membuat objek pada gunung tersebut perlu ditinjau. Objek di alur sungai juga ditinjau saat <a href="lahar.html">jendela lahar</a> terbuka.</p>
   <div class="filter">
     <label for="filter-gunung">Tampilkan gunung</label>
     <select id="filter-gunung"><option value="">Semua gunung</option></select>
@@ -48,12 +49,30 @@
           <option value="jalur">Jalur pendakian</option>
           <option value="desa">Desa</option>
           <option value="titik_kumpul">Titik kumpul</option>
+          <option value="jembatan">Jembatan / penyeberangan sungai</option>
+          <option value="lokasi_kerja">Lokasi kerja di alur sungai (mis. tambang pasir)</option>
         </select>
       </div>
       <div class="bidang">
         <label for="nama">Nama objek</label>
         <input id="nama" name="nama" type="text" required maxlength="200" autocomplete="off">
       </div>
+      <fieldset class="bidang kelompok-lahar">
+        <legend>Untuk Jendela lahar <span class="opsional">(opsional)</span></legend>
+        <div class="bidang">
+          <label for="sungai">Nama sungai tempat objek berada</label>
+          <input id="sungai" name="sungai" type="text" maxlength="200" autocomplete="off" placeholder="contoh: Besuk Kobokan">
+        </div>
+        <div class="bidang">
+          <label for="lat">Lintang (desimal)</label>
+          <input id="lat" name="lat" type="number" step="0.000001" min="-11.5" max="6.5" inputmode="decimal" placeholder="contoh: -8.155">
+        </div>
+        <div class="bidang">
+          <label for="lon">Bujur (desimal)</label>
+          <input id="lon" name="lon" type="number" step="0.000001" min="94.5" max="141.5" inputmode="decimal" placeholder="contoh: 112.985">
+        </div>
+        <p class="bantuan">Objek dengan nama sungai, atau berjenis jembatan/lokasi kerja, ikut ditinjau saat jendela lahar terbuka. Koordinat dipakai untuk membaca Kawasan Rawan Bencana PVMBG di titik objek lewat MAGMA.</p>
+      </fieldset>
       <div class="bidang">
         <label for="keterangan">Keterangan <span class="opsional">(opsional)</span></label>
         <textarea id="keterangan" name="keterangan" rows="3" maxlength="2000"></textarea>
