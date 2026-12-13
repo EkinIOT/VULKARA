@@ -66,7 +66,71 @@
     elAntrean.appendChild(el('p', { class: 'jumlah-masalah', role: 'status' }, [
       el('strong', { text: String(n) }), ' objek perlu ditinjau karena rekomendasi PVMBG berubah atau belum pernah diputuskan. Yang menunggu paling lama ada di atas.'
     ]));
-    elAntrean.appendChild(el('ol', { class: 'daftar-masalah' }, items.map(itemAntrean)));
+    elAntrean.appendChild(el('div', { class: 'kelompok-antrean' }, kelompokkan(items).map(kelompokGunung)));
+  }
+
+  /* Satu kepala per gunung (level, versi, waktu tercantum sekali), lalu baris objek yang ringkas. */
+  function kelompokkan(items) {
+    var peta = {}, urut = [];
+    items.forEach(function (it) {
+      var g = it.gunung || {};
+      var kunci = g.kode || g.nama || '?';
+      if (!peta[kunci]) { peta[kunci] = { gunung: g, versi: it.versi_terbaru || {}, items: [] }; urut.push(kunci); }
+      peta[kunci].items.push(it);
+    });
+    return urut.map(function (k) { return peta[k]; });
+  }
+
+  function kelompokGunung(k) {
+    var g = k.gunung, v = k.versi;
+    return el('section', { class: 'kelompok lv-' + (v.level || 'x') }, [
+      el('header', { class: 'kelompok-kepala' }, [
+        el('div', null, [
+          el('h3', { class: 'kelompok-judul', text: g.nama || g.kode || '' }),
+          el('p', { class: 'kelompok-meta' }, [
+            'Rekomendasi versi #' + v.nomor + ' · dipublikasikan ', elWaktu(v.published_at), ' · diambil ', elWaktu(v.diambil_at, true)
+          ])
+        ]),
+        el('div', { class: 'kelompok-kanan' }, [
+          levelBadge(v.level, v.level_label),
+          el('span', { class: 'jumlah-chip', text: k.items.length + ' perlu ditinjau' })
+        ])
+      ]),
+      el('ul', { class: 'baris-objek' }, k.items.map(barisObjek))
+    ]);
+  }
+
+  function barisObjek(it) {
+    var o = it.objek || {}, kp = it.keputusan_terakhir;
+    return el('li', null, el('a', { class: 'baris-tautan', href: 'tinjau.html?objek=' + encodeURIComponent(o.id) }, [
+      el('span', { class: 'baris-utama' }, [
+        el('span', { class: 'objek-nama', text: o.nama }),
+        el('span', { class: 'objek-jenis', text: o.jenis_label || o.jenis || '' })
+      ]),
+      el('span', { class: 'baris-sub' }, kp
+        ? ['Terakhir: ', el('strong', { text: kp.tindakan_label || kp.tindakan }), ' untuk versi #' + kp.versi_nomor + ' oleh ' + (kp.oleh || '—')]
+        : 'Belum pernah diputuskan'),
+      el('span', { class: 'baris-tunggu' }, ['Menunggu ', el('strong', { text: umur(it.menunggu_sejak) || fmtWaktu(it.menunggu_sejak) })]),
+      el('span', { class: 'baris-aksi', text: 'Tinjau →' })
+    ]));
+  }
+
+  /* ----- Angka ringkas ----- */
+  function tampilAngka(hs) {
+    var wadah = $('#ringkas-angka');
+    if (!wadah) return;
+    kosongkan(wadah);
+    function ubin(angka, label, kelas) {
+      return el('div', { class: 'ubin ' + (kelas || '') }, [el('strong', { class: 'ubin-angka', text: String(angka) }), el('span', { class: 'ubin-label', text: label })]);
+    }
+    var perlu = hs[0].ok ? (typeof hs[0].data.jumlah_perlu_ditinjau === 'number' ? hs[0].data.jumlah_perlu_ditinjau : (hs[0].data.items || []).length) : '—';
+    var gunung = hs[1].ok ? (hs[1].data.items || []).length : '—';
+    var lahar = hs[3].ok ? (hs[3].data.jumlah_jendela_aktif || 0) : '—';
+    wadah.appendChild(el('div', { class: 'ubin-baris' }, [
+      ubin(perlu, 'objek perlu ditinjau', perlu > 0 ? 'ubin-masalah' : 'ubin-ok'),
+      ubin(gunung, 'gunung dipantau'),
+      ubin(lahar, 'jendela lahar aktif', lahar > 0 ? 'ubin-masalah' : '')
+    ]));
   }
 
   /* ----- Ringkasan gunung ----- */
@@ -77,7 +141,7 @@
     if (!items.length) { elGunung.appendChild(el('p', { class: 'kosong', text: 'Tidak ada gunung dalam wewenang Anda.' })); return; }
     elGunung.appendChild(el('ul', { class: 'grid-gunung' }, items.map(function (g) {
       var perlu = g.jumlah_perlu_ditinjau || 0;
-      return el('li', null, el('div', { class: 'kartu kartu-gunung' + (g.kedaluwarsa ? ' kartu-kedaluwarsa' : '') }, [
+      return el('li', null, el('div', { class: 'kartu kartu-gunung lv-' + (g.level || 'x') + (g.kedaluwarsa ? ' kartu-kedaluwarsa' : '') }, [
         el('div', { class: 'kartu-kepala' }, [
           el('h3', { class: 'kartu-judul', text: g.nama }),
           levelBadge(g.level, g.level_label)
@@ -186,6 +250,7 @@
       var meta = (hs[0].ok && hs[0].data.meta) || (hs[1].ok && hs[1].data.meta) || null;
       if (meta) renderSimulasiBanner(meta);
       else if (hs[2].ok) renderSimulasiBanner({ mode_data: hs[2].data.mode_data });
+      tampilAngka(hs);
       tampilAntrean(hs[0]);
       tampilGunung(hs[1]);
       tampilPenarik(hs[2]);

@@ -333,7 +333,7 @@
     ]));
     if (v && v.kedaluwarsa) elDetail.appendChild(peringatanKedaluwarsa(v.diperbarui_at));
     if (res.meta && res.meta.lahar_galat && res.meta.lahar_galat.pesan) {
-      elDetail.appendChild(el('div', { class: 'galat' }, [el('p', { text: 'Sebagian data JendelaLahar gagal ditarik pada putaran terakhir:' }),
+      elDetail.appendChild(el('div', { class: 'galat' }, [el('p', { text: 'Sebagian data Jendela lahar gagal ditarik pada putaran terakhir:' }),
         el('ul', null, res.meta.lahar_galat.pesan.map(function (m) { return el('li', { class: 'teks-galat', text: m }); }))]));
     }
     elDetail.appendChild(blokJendela(res));

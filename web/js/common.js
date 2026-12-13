@@ -203,10 +203,12 @@ function levelBadge(level, label) {
  */
 function renderAtribusi(container, meta, publishedAt, diperbaruiAt) {
   meta = meta || {};
-  var box = el('section', { class: 'atribusi', 'aria-label': 'Sumber data dan penafian' });
-  box.appendChild(el('p', { class: 'atribusi-sumber' }, [
-    el('strong', { text: 'Sumber: ' }), meta.sumber || SUMBER_BAWAAN
-  ]));
+  var sim = meta.simulasi === true || meta.mode_data === 'simulasi';
+  var box = el('section', { class: 'atribusi' + (sim ? ' atribusi-sim' : ''), 'aria-label': 'Sumber data dan penafian' });
+  // Data fiktif tidak boleh diberi sumber "MAGMA Indonesia, PVMBG" (Ketentuan Teknis 8.1; Peraturan 10.6).
+  box.appendChild(el('p', { class: 'atribusi-sumber' }, sim
+    ? [el('strong', { text: 'Sumber: ' }), 'DATA CONTOH fiktif buatan tim VULKARA. Bukan data MAGMA Indonesia maupun PVMBG; hanya bentuknya yang meniru.']
+    : [el('strong', { text: 'Sumber: ' }), meta.sumber || SUMBER_BAWAAN]));
   // Dipanggil dengan 2 argumen pada tampilan daftar: waktu tercantum per gunung.
   if (arguments.length > 2) {
     box.appendChild(el('p', { class: 'atribusi-waktu' }, [

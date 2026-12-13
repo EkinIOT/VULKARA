@@ -57,7 +57,7 @@ SUMBER_MAGMA = "MAGMA Indonesia, PVMBG"
 SUMBER_BMKG = "Sumber: BMKG. Prakiraan cuaca BMKG, bukan data MAGMA/PVMBG"
 LABEL_CONTOH = "DATA CONTOH (simulasi). Bukan data BMKG, bukan data MAGMA"
 CATATAN = (
-    "JendelaLahar mengumpulkan sinyal resmi dan meminta objek di alur sungai ditinjau. Ini bukan peringatan "
+    "Jendela lahar mengumpulkan sinyal resmi dan meminta objek di alur sungai ditinjau. Ini bukan peringatan "
     "resmi PVMBG, bukan prediksi lahar, dan berakhirnya jendela tidak berarti aman."
 )
 KUNCI_GALAT = "lahar_terakhir_galat"

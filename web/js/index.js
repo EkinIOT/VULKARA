@@ -6,7 +6,7 @@
   var kaki = $('#atribusi-kaki');
 
   function kartu(g) {
-    var a = el('a', { class: 'kartu kartu-gunung' + (g.kedaluwarsa ? ' kartu-kedaluwarsa' : ''), href: 'gunung.html?kode=' + encodeURIComponent(g.kode) }, [
+    var a = el('a', { class: 'kartu kartu-gunung lv-' + (g.level || 'x') + (g.kedaluwarsa ? ' kartu-kedaluwarsa' : ''), href: 'gunung.html?kode=' + encodeURIComponent(g.kode) }, [
       el('div', { class: 'kartu-kepala' }, [
         el('h2', { class: 'kartu-judul', text: g.nama }),
         levelBadge(g.level, g.level_label)
