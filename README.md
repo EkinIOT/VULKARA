@@ -119,8 +119,16 @@ uv venv .venv && uv pip install -p .venv/bin/python -r requirements-dev.txt
 ./run-dev.sh
 ```
 
-Buka http://127.0.0.1:8000. Akun demo dicetak di terminal. Masuk sebagai supervisor lalu tekan
-**"Jalankan langkah simulasi berikutnya"** untuk mensimulasikan perubahan rekomendasi.
+Buka http://127.0.0.1:8000, lalu masuk lewat "Masuk petugas" dengan salah satu akun demo berikut. Akun ini fiktif,
+hanya dibuat di mode SIMULASI, dan tidak bisa dibuat di mode live.
+
+| Peran | Nomor HP | PIN |
+|---|---|---|
+| Supervisor | 081100000001 | 246810 |
+| Petugas | 081100000002 | 135790 |
+
+Masuk sebagai supervisor lalu tekan **"Jalankan langkah simulasi berikutnya"** untuk mensimulasikan perubahan
+rekomendasi. Jangan memakai akun demo di server yang dapat diakses publik.
 
 ### Mode live (data MAGMA)
 
