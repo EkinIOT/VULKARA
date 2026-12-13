@@ -1,0 +1,22 @@
+# Blueprint Render untuk demo SIMULASI VULKARA (data fiktif, tanpa kredensial MAGMA).
+services:
+  - type: web
+    name: vulkara-demo
+    runtime: python
+    plan: free
+    branch: desain-final
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash start-demo.sh
+    healthCheckPath: /api/publik/gunung
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: VULKARA_ENV
+        value: prod
+      - key: VULKARA_MODE_DATA
+        value: simulasi
+      - key: VULKARA_IZINKAN_SIMULASI
+        value: "true"
+      - key: AUDIT_HMAC_KEY
+        generateValue: true
