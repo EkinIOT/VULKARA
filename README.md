@@ -98,7 +98,7 @@ Mengacu pada dokumentasi resmi "MAGMA - OPEN API v2". Base URL: `https://vsi.esd
 - **Backend:** Python 3.12+, FastAPI, Uvicorn, SQLAlchemy, SQLite (PostgreSQL lewat `DATABASE_URL`), Pydantic,
   argon2-cffi, segno (QR), httpx.
 - **Frontend:** HTML, CSS, JavaScript biasa. Tanpa framework, build step, CDN, font, atau ikon dari luar.
-- **Pengujian:** pytest (42 tes), pip-audit.
+- **Pengujian:** pytest (43 tes), pip-audit.
 
 Daftar lengkap komponen beserta versi, sumber, dan lisensi: [docs/KOMPONEN.md](docs/KOMPONEN.md).
 Semua komponen sumber terbuka.
@@ -142,6 +142,8 @@ VULKARA_ENV=prod VULKARA_MODE_DATA=live .venv/bin/uvicorn app.main:app_factory -
 
 `AUDIT_HMAC_KEY` dibuat dengan `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`. Akun dibuat lewat
 terminal server; tidak ada fungsi admin di web. Hosting HTTPS dan langkah lain: [docs/PANDUAN-MANUSIA.md](docs/PANDUAN-MANUSIA.md).
+Deploy Render: `render.yaml` menjalankan demo SIMULASI (`backend/start-demo.sh`); blok opsional kedua menjalankan
+data MAGMA asli (`backend/start-live.sh`, kredensial dan `MAGMA_TOKEN` diisi di dashboard Render, bukan di repo).
 
 ### Jendela lahar
 
@@ -195,7 +197,7 @@ Badan Geologi, atau Kementerian ESDM.
 ```
 backend/
   app/            kode aplikasi (config, db, models, audit, security, magma/, routers/, cli)
-  tests/          42 tes otomatis
+  tests/          43 tes otomatis
   requirements*.txt, requirements.lock.txt
   run-dev.sh      menjalankan demo SIMULASI
 web/              halaman statis (publik dan petugas)

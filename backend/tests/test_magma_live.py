@@ -183,3 +183,24 @@ def test_gagal_koneksi_tidak_dihitung_sebagai_login(live):
     server = ServerTiruan()
     _client(live, server).ambil_status()
     assert server.login == 1
+
+
+def test_token_awal_dari_lingkungan_tanpa_login(live, monkeypatch):  # noqa: F811
+    """MAGMA_TOKEN (variabel lingkungan server) dipakai bila berkas token belum ada: mulai ulang tidak memakai
+    jatah login 1x/jam. Bila token itu ditolak (401), jalur login ulang biasa tetap berlaku."""
+    import dataclasses
+
+    s = dataclasses.replace(live, magma_token_awal=TOKEN)
+    assert not s.magma_token_file.exists()
+    login = {"n": 0}
+
+    def server(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/data/api/login/stakeholder":
+            login["n"] += 1
+            return httpx.Response(200, json={"token": "token-baru"})
+        assert req.headers.get("authorization") == f"Bearer {TOKEN}"
+        return httpx.Response(200, json=DAFTAR if req.url.path.endswith("/volcano/list") else VAR)
+
+    c = LiveMagmaClient(s, PollGuard(sleep=lambda _x: None), transport=httpx.MockTransport(server))
+    assert len(c.ambil_status()) == len(DAFTAR)
+    assert login["n"] == 0

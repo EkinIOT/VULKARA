@@ -170,8 +170,13 @@ class LiveMagmaClient:
         return self.s.magma_token_file
 
     def _baca_token(self) -> str | None:
+        # Berkas token (hasil login terakhir) didahulukan; bila belum ada, pakai MAGMA_TOKEN dari lingkungan server.
         p = self._token_path()
-        return p.read_text(encoding="utf-8").strip() or None if p.is_file() else None
+        if p.is_file():
+            isi = p.read_text(encoding="utf-8").strip()
+            if isi:
+                return isi
+        return getattr(self.s, "magma_token_awal", "") or None
 
     def _simpan_token(self, token: str) -> None:
         p = self._token_path()

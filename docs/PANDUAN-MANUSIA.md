@@ -104,6 +104,26 @@ Let's Encrypt).
 Untuk demo SIMULASI di server, set `VULKARA_MODE_DATA=simulasi` **dan** `VULKARA_IZINKAN_SIMULASI=true`.
 Banner SIMULASI otomatis tampil. Data yang dikumpulkan/dinilai harus mode live.
 
+### 5a. Render (yang dipakai tim, `render.yaml`)
+
+- **Demo SIMULASI** (`vulkara-demo`): `start-demo.sh` membuat data contoh lalu menjalankan server. Disk Render free
+  bersifat sementara, jadi data demo kembali ke awal setiap layanan tidur/mulai ulang (wajar untuk demo).
+- Kedua skrip menjalankan uvicorn dengan `--proxy-headers --forwarded-allow-ips=*`. Tanpa ini, semua pengunjung
+  tampak ber-IP proxy Render, sehingga 5 PIN salah dari satu orang mengunci masuk untuk **semua** juri selama
+  15 menit (sudah diuji: sebelum perbaikan 429, sesudah 200).
+- Build memakai `requirements.lock.txt` agar versi yang terpasang sama dengan hasil pip-audit dan `docs/KOMPONEN.md`.
+- **Data MAGMA asli** (`vulkara-live`, opsional): hapus tanda `#` pada blok kedua di `render.yaml`, atau buat Web
+  Service manual dengan root `backend`, build `pip install -r requirements.lock.txt`, start `bash start-live.sh`.
+  Isi di dashboard Render (Environment, bukan di repo): `VULKARA_ENV=prod`, `VULKARA_MODE_DATA=live`,
+  `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, `AUDIT_HMAC_KEY` (acak ≥ 32 karakter).
+- **`MAGMA_TOKEN` (disarankan untuk Render free):** layanan free tidur setelah 15 menit tanpa pengunjung, dan disk
+  sementara menghapus berkas token. Tanpa `MAGMA_TOKEN`, setiap bangun harus login, padahal login dibatasi 1x/jam:
+  bangun kedua dalam satu jam gagal login dan halaman kosong. Ambil token sekali dari server/laptop tim yang sudah
+  login (`backend/data/.magma_token`), lalu tempel ke `MAGMA_TOKEN` di dashboard Render. Ingat: login dari siapa pun
+  (laptop, server lain, Postman) memakai jatah 1x/jam yang sama untuk satu App ID.
+- Kredensial dinonaktifkan panitia 14 Des 07.00 WIB (kecuali finalis). Setelah itu data live berhenti diperbarui
+  dan layar menampilkan peringatan kedaluwarsa; itu perilaku yang benar.
+
 ## 6. Sebelum pengumuman/pengumpulan (Minggu 13 Des)
 
 - [ ] `cd backend && .venv/bin/python -m pytest -q` lulus.

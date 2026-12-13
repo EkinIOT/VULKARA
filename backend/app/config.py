@@ -61,6 +61,9 @@ class Settings:
     session_hours: int
     start_poller: bool
     extra: dict = field(default_factory=dict)
+    # Token bearer awal dari variabel lingkungan server (opsional). Untuk hosting dengan disk sementara (mis. Render
+    # free) yang sering mulai ulang: tanpa ini setiap mulai ulang harus login, padahal login dibatasi 1x/jam.
+    magma_token_awal: str = ""
     # JendelaLahar. Prakiraan hujan berasal dari luar MAGMA, jadi nonaktif kecuali diaktifkan dengan sadar.
     lahar_hujan_sumber: str = "nonaktif"  # "nonaktif" | "bmkg" (mode simulasi selalu memakai DATA CONTOH)
     bmkg_base_url: str = "https://api.bmkg.go.id"
@@ -136,6 +139,7 @@ def load_settings() -> Settings:
         cookie_secure=_bool("COOKIE_SECURE", public_base_url.startswith("https://")),
         session_hours=_int("SESSION_HOURS", 12),
         start_poller=_bool("VULKARA_START_POLLER", env != "test"),
+        magma_token_awal=os.environ.get("MAGMA_TOKEN", "").strip(),
         lahar_hujan_sumber=_sumber_hujan(),
         bmkg_base_url=os.environ.get("BMKG_BASE_URL", "https://api.bmkg.go.id").rstrip("/"),
         lahar_hujan_interval_seconds=max(600, _int("LAHAR_HUJAN_INTERVAL_SECONDS", 1800)),

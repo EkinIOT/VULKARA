@@ -6,7 +6,8 @@ services:
     plan: free
     branch: desain-final
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    # Versi terkunci yang sama dengan hasil pip-audit dan docs/KOMPONEN.md.
+    buildCommand: pip install -r requirements.lock.txt
     startCommand: bash start-demo.sh
     healthCheckPath: /api/publik/gunung
     envVars:
@@ -20,3 +21,33 @@ services:
         value: "true"
       - key: AUDIT_HMAC_KEY
         generateValue: true
+
+# Opsional: layanan kedua dengan data MAGMA asli (halaman publik), agar juri dan panitia dapat mencocokkan status
+# dengan MAGMA (Ketentuan Teknis 8.6). Hapus tanda # di blok di bawah. Nilai bertanda sync: false diisi di dashboard
+# Render, tidak pernah ditulis di repo.
+#  - type: web
+#    name: vulkara-live
+#    runtime: python
+#    plan: free
+#    branch: desain-final
+#    rootDir: backend
+#    buildCommand: pip install -r requirements.lock.txt
+#    startCommand: bash start-live.sh
+#    healthCheckPath: /api/sehat
+#    envVars:
+#      - key: PYTHON_VERSION
+#        value: 3.12.8
+#      - key: VULKARA_ENV
+#        value: prod
+#      - key: VULKARA_MODE_DATA
+#        value: live
+#      - key: POLL_INTERVAL_SECONDS
+#        value: "600"
+#      - key: AUDIT_HMAC_KEY
+#        generateValue: true
+#      - key: MAGMA_APP_ID
+#        sync: false
+#      - key: MAGMA_SECRET_KEY
+#        sync: false
+#      - key: MAGMA_TOKEN
+#        sync: false
