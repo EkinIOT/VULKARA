@@ -1,0 +1,7 @@
+Hasil pemindaian kerentanan dependensi VULKARA
+Tanggal: 13 Desember 2026
+Perintah: pip-audit -r backend/requirements.lock.txt
+Versi alat: pip-audit 2.10.1
+
+Hasil:
+No known vulnerabilities found

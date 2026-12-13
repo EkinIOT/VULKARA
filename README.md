@@ -178,7 +178,7 @@ No known vulnerabilities found
 ## 9. Akurasi dan atribusi
 
 Setiap tampilan data bencana memuat sumber "MAGMA Indonesia, PVMBG", waktu terbit, waktu diperbarui, dan
-pernyataan bahwa VULKARA bukan kanal peringatan resmi. Status ditampilkan sama dengan sumber (diuji otomatis). Data
+pernyataan bahwa VULKARA bukan kanal peringatan resmi. Status ditampilkan sama dengan sumber (diuji otomatis). Pada mode SIMULASI, kotak sumber tidak menyebut MAGMA: tertulis "DATA CONTOH fiktif buatan tim VULKARA", dan banner SIMULASI tampil di setiap layar. Data
 cache yang kedaluwarsa diberi peringatan dan tidak disajikan sebagai kondisi terkini. Tidak memakai logo PVMBG,
 Badan Geologi, atau Kementerian ESDM.
 
